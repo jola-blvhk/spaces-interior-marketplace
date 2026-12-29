@@ -6,6 +6,9 @@ import { IoSearch } from "react-icons/io5";
 import StarRating from "../StarRating";
 import Banner from "./banner";
 import TypeFilter from "../filter/type-filter";
+import useReviews from "@/hooks/useReviews";
+import { allProducts } from "@/app/utils/allProducts";
+import { averageRating, reviewCount } from "@/app/utils/reviews";
 import { ProductFilters, productTypes } from "@/app/utils/filterProducts";
 
 interface HeaderProductProps {
@@ -28,6 +31,9 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
   filters,
   onFiltersChange,
 }) => {
+  const { reviews: vendorReviews } = useReviews(
+    vendor ? allProducts.filter((product) => product.vendor === title) : []
+  );
   const searchProps = {
     placeholder,
     "aria-label": placeholder,
@@ -69,10 +75,17 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
           </div>
         </div>
         <div className=" md:flex md:items-center gap-4">
-          {vendor && (
-            <div className="pt-1 md:pt-0">
-              {" "}
-              <StarRating totalStars={5} rating={4} />{" "}
+          {vendorReviews.length > 0 && (
+            <div className="flex items-center gap-3 pt-1 md:pt-0">
+              <StarRating
+                totalStars={5}
+                rating={averageRating(vendorReviews)}
+                sizeOfStars="text-xl md:text-2xl gap-2"
+              />
+              <p className="whitespace-nowrap text-sm text-primary-black-90">
+                {averageRating(vendorReviews).toFixed(1)} from{" "}
+                {reviewCount(vendorReviews.length)}
+              </p>
             </div>
           )}
           {product && (

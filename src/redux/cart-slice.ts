@@ -1,82 +1,44 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { StaticImageData } from "next/image";
-
-export interface CartItem {
-  id: string | String;
-  price: number;
-  quantity: number;
-  totalPrice: number;
-  name: string | String;
-  size: string;
-  color: string;
-  image: StaticImageData | string;
-}
 
 // The same product in another size or colour is a separate line in the cart.
-type CartLine = Pick<CartItem, "id" | "size" | "color">;
-
-const isSameLine = (a: CartLine, b: CartLine) =>
-  a.id === b.id && a.size === b.size && a.color === b.color;
-
-const countItems = (items: CartItem[]) =>
-  items.reduce((total, item) => total + item.quantity, 0);
+// Names, photos and prices come from the catalogue, so they are never out of date.
+export interface CartLine {
+  id: string;
+  size: string;
+  color: string;
+}
+export interface CartItem extends CartLine {
+  quantity: number;
+}
 
 export interface CartState {
   itemsList: CartItem[];
-  totalQuantity: number;
-  showCart: boolean;
-  changed: boolean;
 }
 
-const initialState: CartState = {
-  itemsList: [],
-  totalQuantity: 0,
-  showCart: false,
-  changed: false,
-};
+const initialState: CartState = { itemsList: [] };
+
+const isSameLine = (a: CartLine, b: CartLine) =>
+  a.id === b.id && a.size === b.size && a.color === b.color;
 
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    replaceData(
-      state,
-      action: PayloadAction<{ itemsList: CartItem[]; totalQuantity: number }>
-    ) {
-      state.totalQuantity = action.payload.totalQuantity;
-      state.itemsList = action.payload.itemsList;
-    },
-    addToCart(state, action: PayloadAction<Omit<CartItem, "totalPrice">>) {
-      state.changed = true;
-      const newItem = action.payload;
-      const existingItem = state.itemsList.find((item) =>
-        isSameLine(item, newItem)
-      );
-
-      if (existingItem) {
-        existingItem.quantity += newItem.quantity;
-        existingItem.totalPrice = existingItem.price * existingItem.quantity;
-      } else {
-        state.itemsList.push({
-          ...newItem,
-          totalPrice: newItem.price * newItem.quantity,
-        });
-      }
-      state.totalQuantity = countItems(state.itemsList);
-    },
-    setItemQuantity(
-      state,
-      action: PayloadAction<CartLine & { quantity: number }>
-    ) {
+    addToCart(state, action: PayloadAction<CartItem>) {
+      const { id, size, color, quantity } = action.payload;
       const existingItem = state.itemsList.find((item) =>
         isSameLine(item, action.payload)
       );
 
+      if (existingItem) existingItem.quantity += quantity;
+      else state.itemsList.push({ id, size, color, quantity });
+    },
+    setItemQuantity(state, action: PayloadAction<CartItem>) {
+      const existingItem = state.itemsList.find((item) =>
+        isSameLine(item, action.payload)
+      );
       if (existingItem && action.payload.quantity >= 1) {
-        state.changed = true;
         existingItem.quantity = action.payload.quantity;
-        existingItem.totalPrice = existingItem.price * existingItem.quantity;
-        state.totalQuantity = countItems(state.itemsList);
       }
     },
     changeItemOptions(
@@ -96,12 +58,10 @@ const cartSlice = createSlice({
       const duplicate = state.itemsList.find(
         (line) => line !== existingItem && isSameLine(line, updated)
       );
-      state.changed = true;
 
       if (duplicate) {
         // That size and colour is already in the cart, so combine the two.
         duplicate.quantity += existingItem.quantity;
-        duplicate.totalPrice = duplicate.price * duplicate.quantity;
         state.itemsList = state.itemsList.filter(
           (line) => line !== existingItem
         );
@@ -110,14 +70,9 @@ const cartSlice = createSlice({
       }
     },
     removeFromCart(state, action: PayloadAction<CartLine>) {
-      state.changed = true;
       state.itemsList = state.itemsList.filter(
         (item) => !isSameLine(item, action.payload)
       );
-      state.totalQuantity = countItems(state.itemsList);
-    },
-    setShowCart(state) {
-      state.showCart = !state.showCart;
     },
   },
 });

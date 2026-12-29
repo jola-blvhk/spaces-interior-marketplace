@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import TitleHeading from "./title-heading";
 import Dropdown, { Option } from "react-dropdown";
 import "react-dropdown/style.css";
 import Image from "next/image";
-import { GoHeartFill } from "react-icons/go";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import "./styles.css";
 import StarRating from "../StarRating";
@@ -12,34 +11,29 @@ import SimilarProducts from "./similar-products";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { reviewsComponentActions } from "@/redux/reviews-slice";
 import ReviewContainer from "../reviews";
-import { CustomerReview } from "@/app/types/reviewTypes";
+import WishlistButton from "../wishlist/wishlist-button";
+import { averageRating, reviewCount } from "@/app/utils/reviews";
 import { Counter } from "../counter";
 import { cartActions } from "@/redux/cart-slice";
+import useReviews from "@/hooks/useReviews";
 import useToast from "@/hooks/useToast";
 import { ROUTES } from "@/app/utils/routes";
-import { Product, productColors } from "@/app/utils/allProducts";
+import { priceFor, Product, productColors } from "@/app/utils/allProducts";
 
 interface ShopProductProps {
   product: Product;
   isTopProduct: boolean;
   similarProducts: Product[];
-  rating: number;
-  numberofReviews: number;
-  customerReviews: CustomerReview[];
 }
 const ShopProduct: React.FC<ShopProductProps> = ({
   product,
   isTopProduct,
   similarProducts,
-  rating,
-  numberofReviews,
-  customerReviews,
 }) => {
-  const { id, name: title, price: currentPrice, sizes } = product;
+  const { id, name: title, sizes } = product;
   const colors = productColors.filter(({ name }) =>
     product.colors.includes(name)
   );
-  const [isHeartClicked, setIsHeartClicked] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   // Start on the colour in the photo.
   const [clickedColor, setClickedColor] = useState<number>(
@@ -49,10 +43,8 @@ const ShopProduct: React.FC<ShopProductProps> = ({
     )
   );
   const [selectedOption, setSelectedOption] = useState(sizes[0]);
+  const currentPrice = priceFor(product, selectedOption);
   const [quantity, setQuantity] = useState(1);
-  const handleHeartClick = () => {
-    setIsHeartClicked(!isHeartClicked);
-  };
 
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
@@ -81,11 +73,8 @@ const ShopProduct: React.FC<ShopProductProps> = ({
   const addToCart = () => {
     dispatch(
       cartActions.addToCart({
-        name: title,
         id: id,
-        price: currentPrice,
         quantity,
-        image: product.image,
         size: selectedOption,
         color: colors[clickedColor]?.name || colors[0]?.name,
       })
@@ -93,14 +82,28 @@ const ShopProduct: React.FC<ShopProductProps> = ({
     showToast({
       type: "success",
       title: "Added to cart",
-      message: quantity > 1 ? `${quantity} x ${title}` : title,
+      message: [
+        quantity > 1 ? `${quantity} x ${title}` : title,
+        ...(sizes.length > 1 ? [selectedOption] : []),
+      ].join(", "),
       image: product.image,
       action: { label: "View cart", href: ROUTES.Cart },
       group: `cart-${id}`,
     });
   };
-  const setReviewsComponentState =
-    reviewsComponentActions.setReviewsComponentState;
+  const { reviews, myReviews } = useReviews([product]);
+  const setReviewsOpen = useCallback(
+    (isOpen: boolean) => {
+      dispatch(reviewsComponentActions.setReviewsComponentState(isOpen));
+    },
+    [dispatch]
+  );
+  const closeReviews = useCallback(
+    () => setReviewsOpen(false),
+    [setReviewsOpen]
+  );
+  // Leaving the page should not reopen the panel on the next product.
+  useEffect(() => closeReviews, [closeReviews]);
 
   return (
     <div className="relative">
@@ -130,13 +133,9 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                       Selling fast
                     </div>
                   )}
-                  <GoHeartFill
-                    className={` absolute block xl:hidden text-lg md:text-xl right-4 top-4 cursor-pointer ${
-                      isHeartClicked
-                        ? " text-primary-black-100"
-                        : " text-[#C6C6C6]"
-                    }`}
-                    onClick={handleHeartClick}
+                  <WishlistButton
+                    product={product}
+                    className="absolute right-2 top-2 text-lg md:text-xl xl:hidden"
                   />
                 </div>
               </div>
@@ -151,14 +150,12 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                       ₦ {currentPrice.toLocaleString()}
                     </h2>
                   </div>
-                  <GoHeartFill
-                    className={` hidden xl:block text-3xl cursor-pointer ${
-                      isHeartClicked
-                        ? " text-primary-black-100"
-                        : " text-[#C6C6C6]"
-                    }`}
-                    onClick={handleHeartClick}
-                  />
+                  <div className="hidden xl:block">
+                    <WishlistButton
+                      product={product}
+                      className="-mr-2 text-3xl"
+                    />
+                  </div>
                 </div>
                 <p className="text-primary-black-90 text-sm leading-6 lg:text-base mr-6 md:mr-0">
                   {product.desc}
@@ -246,15 +243,20 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                 </div>
 
                 <div className="flex gap-4 md:gap-6 items-center pt-3 lg:pt-0">
-                  <StarRating totalStars={5} rating={rating} />
-                  <h2
-                    onClick={() => {
-                      dispatch(setReviewsComponentState(true));
-                    }}
-                    className="underline text-sm md:text-base text-primary-black-90 cursor-pointer"
+                  <StarRating
+                    totalStars={5}
+                    rating={averageRating(reviews)}
+                    sizeOfStars="text-xl md:text-2xl gap-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setReviewsOpen(true)}
+                    className="underline text-sm md:text-base text-primary-black-90"
                   >
-                    Reviews
-                  </h2>
+                    {reviews.length > 0
+                      ? reviewCount(reviews.length)
+                      : "Write a review"}
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-2 w-[300px] md:w-[370px] md:max-w-[400px] items-center gap-2  md:gap-5   pt-3 lg:pt-0">
@@ -282,9 +284,10 @@ const ShopProduct: React.FC<ShopProductProps> = ({
         </div>
         {reviewsComponentState ? (
           <ReviewContainer
-            rating={rating}
-            numberofReviews={numberofReviews}
-            customerReviews={customerReviews}
+            product={product}
+            reviews={reviews}
+            myReview={myReviews[0]}
+            onClose={closeReviews}
           />
         ) : null}
       </div>

@@ -3,12 +3,14 @@
 import React from "react";
 import TitleHeading from "../products-components/title-heading";
 import CartItem from "./cart-item";
-import { useAppDispatch, useAppSelector } from "@/redux";
+import Summary from "./summary";
+import { useAppDispatch } from "@/redux";
+import useCart from "@/hooks/useCart";
 import { cartActions, CartItem as CartItemData } from "@/redux/cart-slice";
 import useToast from "@/hooks/useToast";
 import Button from "../button";
 import { ROUTES } from "@/app/utils/routes";
-import { findProduct } from "@/app/utils/allProducts";
+import { Product } from "@/app/utils/allProducts";
 import Image from "next/image";
 import Visa from "/public/assets/icons/visa-logo.svg";
 import MasterCard from "/public/assets/icons/mastercard-logo.svg";
@@ -18,73 +20,57 @@ import EmptyCart from "/public/assets/random/empty-cart.webp";
 const Cart = () => {
   const dispatch = useAppDispatch();
   const { showToast, showComingSoon } = useToast();
-  const removeItem = (item: CartItemData) => {
+  const { lines, count, subtotal, delivery, total } = useCart();
+
+  const removeItem = (item: CartItemData, product: Product) => {
     dispatch(cartActions.removeFromCart(item));
     showToast({
       type: "success",
       title: "Removed from cart",
-      message: `${item.name}`,
-      image: findProduct(item.id)?.image,
+      message: product.name,
+      image: product.image,
       action: { label: "Undo", undo: cartActions.addToCart(item) },
       group: `cart-${item.id}-${item.size}-${item.color}`,
     });
   };
-  let total = 0;
-  const cartItems = useAppSelector((state) => state.cart.itemsList);
-
-  cartItems?.forEach((item) => {
-    total += item.totalPrice;
-  });
 
   return (
     <div className="padding-section ">
       <div className="max-width-section">
         <TitleHeading
           title="Cart"
-          description="Your cart items"
+          description={
+            count > 0
+              ? `${count} ${count === 1 ? "item" : "items"}`
+              : "Your cart items"
+          }
           showBackButton={true}
         />
-        {cartItems?.length !== 0 ? (
+        {lines.length > 0 ? (
           <div className="grid lg:grid-cols-2 lg:divide-x-2 divide-secondary-green-100/10 pt-7 md:pt-10">
             <div className="space-y-8 md:space-y-11">
-              {cartItems &&
-                cartItems?.map((item) => (
-                  <CartItem
-                    key={`${item.id}-${item.size}-${item.color}`}
-                    image={findProduct(item.id)?.image ?? item.image}
-                    name={item.name}
-                    price={item.price}
-                    colorOptions={
-                      findProduct(item.id)?.colors ?? [
-                        item.color,
-                      ]
-                    }
-                    selectedColor={item.color}
-                    sizeOptions={findProduct(item.id)?.sizes ?? [item.size]}
-                    selectedSize={item.size}
-                    onOptionsChange={(changes) =>
-                      dispatch(cartActions.changeItemOptions({ item, changes }))
-                    }
-                    quantity={item.quantity}
-                    onQuantityChange={(quantity) =>
-                      dispatch(cartActions.setItemQuantity({ ...item, quantity }))
-                    }
-                    onRemove={() => removeItem(item)}
-                  />
-                ))}
+              {lines.map(({ item, product, price, total }) => (
+                <CartItem
+                  key={`${item.id}-${item.size}-${item.color}`}
+                  item={item}
+                  product={product}
+                  price={price}
+                  total={total}
+                  onOptionsChange={(changes) =>
+                    dispatch(cartActions.changeItemOptions({ item, changes }))
+                  }
+                  onQuantityChange={(quantity) =>
+                    dispatch(cartActions.setItemQuantity({ ...item, quantity }))
+                  }
+                  onRemove={() => removeItem(item, product)}
+                />
+              ))}
             </div>
-            <div className="lg:pl-14 max-w-[450px] space-y-4">
-              <h1 className="text-secondary-green-100  font-medium text-xl   lg:text-3xl">
-                Total
-              </h1>
-              <div className="font-semibold  py-4 space-y-3 md:space-y-4 border-y-2 text-sm lg:text-lg xl:text-xl  text-primary-black-90 border-secondary-green-100/10">
-                <div className="flex justify-between items-center">
-                  <h4>Sub Total</h4> <p>₦ {total.toLocaleString()}</p>
-                </div>
-                <div className="flex justify-between items-center">
-                  <h4>Delivery</h4> <p>-</p>
-                </div>
-              </div>
+            <div className="pt-10 lg:sticky lg:top-32 lg:h-fit lg:pl-14 lg:pt-0 max-w-[450px] space-y-4">
+              <h2 className="text-secondary-green-100  font-medium text-xl   lg:text-3xl">
+                Summary
+              </h2>
+              <Summary subtotal={subtotal} delivery={delivery} total={total} />
 
               <div className="pt-4">
                 <Button
