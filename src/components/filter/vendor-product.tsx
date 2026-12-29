@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import Rug from "/public/assets/background-images/rugTexture.jpg";
+import Rug from "/public/assets/background-images/rugTexture.webp";
 
 
 interface FilterProps<T> {
@@ -21,7 +21,7 @@ const VendorProductFilter = <T,>({
           key={index}
           className={`relative  py-3 md:py-4 w-full h-full rounded-[8.72px] cursor-pointer md:rounded-[15px] ${
             selectedSection === section.value
-              ? "text-primary-white-100"
+              ? "bg-[#93A58D] text-primary-white-100"
               : "text-primary-black-90"
           }`}
           onClick={() => onSectionClick(section.value)}
@@ -31,7 +31,9 @@ const VendorProductFilter = <T,>({
           {selectedSection === section.value && (
             <Image
               src={Rug}
-              alt="rug"
+              alt=""
+              loading="eager"
+              sizes="450px"
               className="rounded-[8.72px] md:rounded-[15px] w-full object-cover h-auto"
               fill={true}
             />

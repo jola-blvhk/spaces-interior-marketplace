@@ -5,18 +5,18 @@ import BackButton from "../back-button";
 import VendorProductFilter from "../filter/vendor-product";
 import { SlideType } from "../slider/vendor-product-slide";
 import { IoSearch } from "react-icons/io5";
-import Accessories from "/public/assets/products-categories/accessories.svg";
-import Office from "/public/assets/products-categories/office.svg";
-import Sofas from "/public/assets/products-categories/sofas.svg";
-import Kitchen from "/public/assets/products-categories/kitchen.svg";
-import Bathroom from "/public/assets/products-categories/bathroom.svg";
-import Beddings from "/public/assets/products-categories/beddings.svg";
+import Accessories from "/public/assets/products-categories/accessories.webp";
+import Office from "/public/assets/products-categories/office.webp";
+import Sofas from "/public/assets/products-categories/sofas.webp";
+import Kitchen from "/public/assets/products-categories/kitchen.webp";
+import Bathroom from "/public/assets/products-categories/bathroom.webp";
+import Beddings from "/public/assets/products-categories/beddings.webp";
 import Yellowcraft from "/public/assets/vendors-categories/yellowcraft.svg";
-import Beveledge from "/public/assets/vendors-categories/beveledge.svg";
-import WoodTerritory from "/public/assets/vendors-categories/wood.svg";
-import FurnitureSquare from "/public/assets/vendors-categories/furnituresquare.svg";
-import Candl from "/public/assets/vendors-categories/candl.svg";
-import Empreyer from "/public/assets/vendors-categories/emperyer.svg";
+import Beveledge from "/public/assets/vendors-categories/beveledge.webp";
+import WoodTerritory from "/public/assets/vendors-categories/wood.webp";
+import FurnitureSquare from "/public/assets/vendors-categories/furnituresquare.webp";
+import Candl from "/public/assets/vendors-categories/candl.webp";
+import Empreyer from "/public/assets/vendors-categories/emperyer.webp";
 import CategoryBox from "./category-box";
 
 type ProductImages =
@@ -111,7 +111,7 @@ const CategoriesPage = () => {
         },
         {
           id: 4,
-          title: "Furniture",
+          title: "Furniture Square",
           image: FurnitureSquare,
           type: "vendors",
         },
@@ -142,16 +142,21 @@ const CategoriesPage = () => {
     { value: CategoryType.Vendor, label: "Vendor" },
   ];
 
+  const visibleCategories = categories.filter((category) =>
+    category.title.toLowerCase().includes(searchValue.trim().toLowerCase())
+  );
+
   const handleSectionClick = (section: CategoryType) => {
+    setSearchValue("");
     setSelectedSection(section);
   };
 
   // Determine the appropriate placeholder text based on the selected filter
   const getPlaceholderText = () => {
     if (selectedSection === CategoryType.Product) {
-      return "Search Product";
+      return "Search categories";
     } else {
-      return "Search Vendor";
+      return "Search vendors";
     }
   };
 
@@ -165,9 +170,8 @@ const CategoriesPage = () => {
               <IoSearch className="text-[#737373B2] text-2xl" />
               <input
                 placeholder={getPlaceholderText()}
-                defaultValue={searchValue}
+                value={searchValue}
                 className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-sm placeholder:md:text-sm  text-sm tracking-wider"
-                // onClick={handleSearchClicked}
                 onChange={handleChange}
               />
             </div>
@@ -185,9 +189,8 @@ const CategoriesPage = () => {
             <IoSearch className="text-[#737373B2] text-3xl" />
             <input
               placeholder={getPlaceholderText()}
-              defaultValue={searchValue}
+              value={searchValue}
               className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-xs placeholder:md:text-sm  text-sm tracking-wider"
-              // onClick={handleSearchClicked}
               onChange={handleChange}
             />
           </div>
@@ -195,15 +198,20 @@ const CategoriesPage = () => {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 pt-10 md:pt-12">
-        {categories?.map((category, index) => (
+        {visibleCategories.map((category) => (
           <CategoryBox
-            key={index}
+            key={category.title}
             image={category.image}
             title={category.title}
             type={category.type}
           />
         ))}
       </div>
+      {categories.length > 0 && visibleCategories.length === 0 && (
+        <p className="py-16 text-center text-primary-black-90">
+          Nothing matches &quot;{searchValue}&quot;.
+        </p>
+      )}
     </div>
   );
 };

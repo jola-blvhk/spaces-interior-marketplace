@@ -6,29 +6,36 @@ interface ProductBoxProps {
   price: string | number;
   name: string;
   desc: string;
-  imageSrc?: string;
+  image: string;
+  cutout: boolean;
   id: string | number;
+  eager?: boolean; // For cards visible as soon as the page opens
 }
 const ProductBox: React.FC<ProductBoxProps> = ({
   price,
   name,
   desc,
-  imageSrc,
+  image,
+  cutout,
   id,
+  eager,
 }) => {
   return (
     <Link href={`/shop/${id}`}>
       <div className="relative w-full text-primary-black-90 font-medium cursor-pointer">
-        <div className="relative bg-[#E3E3E3] w-full  h-[200px] md:h-[300px] max-h-[300px] rounded-lg md:rounded-[15px]">
+        <div className="relative bg-[#F4F4F2] w-full  h-[200px] md:h-[300px] max-h-[300px] rounded-lg md:rounded-[15px]">
           <Image
-            src={imageSrc ? imageSrc : ""}
-            className=""
-            alt="name"
+            src={image}
+            className={`${
+              cutout ? "object-contain" : "object-cover"
+            } rounded-lg md:rounded-[15px]`}
+            alt={name}
+            sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
             fill={true}
-            objectFit="contain rounded-lg md:rounded-[15px]"
+            loading={eager ? "eager" : "lazy"}
           />
         </div>
-        <div className="flex justify-between gap-5 md:gap-8 lg:gap-12 mt-3 md:mt-4 lg:mt-[18px]">
+        <div className="flex flex-col md:flex-row justify-between gap-1 md:gap-8 lg:gap-12 mt-3 md:mt-4 lg:mt-[18px]">
           <div>
             <h3 className="line-clamp-2 text-sm md:text-base lg:text-lg">
               {name}

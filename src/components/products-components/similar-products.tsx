@@ -1,9 +1,9 @@
-import { sign } from "crypto";
 import React from "react";
 import ProductBox from "./product-box";
+import { Product } from "@/app/utils/allProducts";
 
 interface SimilarProductsProps {
-  similarProducts: object[] | Array<any>;
+  similarProducts: Product[];
 }
 const SimilarProducts: React.FC<SimilarProductsProps> = ({
   similarProducts,
@@ -21,6 +21,8 @@ const SimilarProducts: React.FC<SimilarProductsProps> = ({
             name={product.name}
             desc={product.desc}
             price={product.price}
+            image={product.image}
+            cutout={product.cutout}
           />
         ))}
       </div>

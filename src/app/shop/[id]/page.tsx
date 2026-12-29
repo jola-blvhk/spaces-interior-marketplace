@@ -1,12 +1,11 @@
 "use client";
 
-import { allProducts } from "@/app/utils/allProducts";
+import { allProducts, findProduct, topProducts } from "@/app/utils/allProducts";
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
-import { useRouter } from "next/router";
+import { notFound } from "next/navigation";
 
-import React, { useEffect } from "react";
+import React, { use } from "react";
 const ShopProductPage = dynamic(
   () => import("@/components/products-components/shop-product"),
   {
@@ -14,157 +13,42 @@ const ShopProductPage = dynamic(
   }
 );
 
-const similarProducts = [
-  {
-    id: 21,
-    name: "Tobacco plant",
-    desc: "Lorem ipsum seus ipsummm",
-    price: "6000",
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: 22,
-    name: "Product 2",
-    desc: "Lorem ipsum seus ipsummm",
-    price: "6000",
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: 23,
-    name: "Product 3",
-    desc: "Lorem ipsum seus ipsummm",
-    price: "6000",
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: 24,
-    name: "Product 4",
-    desc: "Lorem ipsum seus ipsummm",
-    price: "6000",
-    image: "https://via.placeholder.com/150",
-  },
-];
-
-const customerReviews = [
-  {
-    title: "Love them",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 4,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: ["https://via.placeholder.com/150"],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-  {
-    title: "Great product",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    rating: 5,
-    date: "13 days ago",
-    images: [
-      "https://via.placeholder.com/150",
-      "https://via.placeholder.com/150",
-    ],
-  },
-];
 const ShopProduct = ({
   params,
 }: {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }) => {
+  const { id } = use(params);
 
-  const product = allProducts.find((product) => product.id === params.id); // Find the product with the matching id
+  const product = findProduct(id);
+  if (!product) notFound();
 
-
+  const similarProducts = allProducts
+    .filter(
+      (other) =>
+        other.category === product.category && other.id !== product.id
+    )
+    // Closest matches first: another lamp before another vase.
+    .sort(
+      (a, b) =>
+        Number(b.kind === product.kind) - Number(a.kind === product.kind)
+    )
+    .slice(0, 4);
 
   return (
     <>
-      <Head>
-        <title>Shop Product | Spaces</title>
-      </Head>
+      <title>{`${product.name} | Spaces`}</title>
       <RootLayout>
         <div className="  pt-24 md:pt-32">
-          {product && (
-            <ShopProductPage
-              title={product?.name}
-              originalPrice={645000}
-              currentPrice={600000}
-              similarProducts={similarProducts}
-              rating={0}
-              numberofReviews={0}
-              customerReviews={customerReviews}
-              id={params?.id}
-            />
-          )}
+          <ShopProductPage
+            key={product.id}
+            product={product}
+            isTopProduct={topProducts.includes(product)}
+            similarProducts={similarProducts}
+            rating={0}
+            numberofReviews={0}
+            customerReviews={[]}
+          />
         </div>
       </RootLayout>
     </>

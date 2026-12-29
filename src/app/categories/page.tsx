@@ -1,6 +1,7 @@
+"use client";
+
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
 import React from "react";
 const CategoriesPage = dynamic(() => import("@/components/categories-page"), {
   ssr: false,
@@ -9,9 +10,7 @@ const CategoriesPage = dynamic(() => import("@/components/categories-page"), {
 const Categories = () => {
   return (
     <>
-      <Head>
-        <title>Categories | Spaces</title>
-      </Head>
+      <title>Categories | Spaces</title>
       <RootLayout>
         <div className="  pt-24 md:pt-32">
           <CategoriesPage />

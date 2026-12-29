@@ -1,5 +1,5 @@
 import React from "react";
-import image from "/public/assets/faqsDummyImage.png";
+import image from "/public/assets/faqsDummyImage.webp";
 import Image from "next/image";
 import { Faq } from "./questions";
 import JoinSubscribers from "./join-subscribers";
@@ -27,6 +27,7 @@ const FaqsPage = () => {
           <Image
             src={image}
             alt="faqs"
+            sizes="100vw"
             className="object-cover w-full h-full "
             // fill={true}
           />

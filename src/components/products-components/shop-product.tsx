@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import TitleHeading from "./title-heading";
-import Dropdown from "react-dropdown";
+import Dropdown, { Option } from "react-dropdown";
 import "react-dropdown/style.css";
 import Image from "next/image";
-import ExampleProduct from "/public/assets/products/example-product.png";
 import { GoHeartFill } from "react-icons/go";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import "./styles.css";
@@ -16,59 +15,46 @@ import ReviewContainer from "../reviews";
 import { CustomerReview } from "@/app/types/reviewTypes";
 import { Counter } from "../counter";
 import { cartActions } from "@/redux/cart-slice";
+import { Product, productColors } from "@/app/utils/allProducts";
 
 interface ShopProductProps {
-  id: string;
-  title: string | String;
-  description?: string;
-  currentPrice: number;
-  originalPrice?: number;
-  similarProducts?: any;
+  product: Product;
+  isTopProduct: boolean;
+  similarProducts: Product[];
   rating: number;
   numberofReviews: number;
   customerReviews: CustomerReview[];
 }
 const ShopProduct: React.FC<ShopProductProps> = ({
-  id,
-  title,
-  currentPrice,
-  originalPrice,
+  product,
+  isTopProduct,
   similarProducts,
   rating,
   numberofReviews,
   customerReviews,
 }) => {
-  const variations = [1, 2, 3];
-  const colors = [
-    {
-      name: "blue",
-      color: "#0A66C2",
-    },
-    {
-      name: "pink",
-      color: "#C837AB",
-    },
-    {
-      name: "red",
-      color: "#C5221F",
-    },
-    {
-      name: "green",
-      color: "#00FF00",
-    },
-  ];
-  const options = ["small", "medium", "large"];
+  const { id, name: title, price: currentPrice, sizes } = product;
+  const colors = productColors.filter(({ name }) =>
+    product.colors.includes(name)
+  );
   const [isHeartClicked, setIsHeartClicked] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-  const [clickedColor, setClickedColor] = useState<number>(0);
-  const [selectedOption, setSelectedOption] = useState(undefined);
+  // Start on the colour in the photo.
+  const [clickedColor, setClickedColor] = useState<number>(
+    Math.max(
+      colors.findIndex(({ name }) => name === product.colors[0]),
+      0
+    )
+  );
+  const [selectedOption, setSelectedOption] = useState(sizes[0]);
+  const [quantity, setQuantity] = useState(1);
   const handleHeartClick = () => {
     setIsHeartClicked(!isHeartClicked);
   };
 
   const dispatch = useAppDispatch();
-  const handleSelect = (option: any) => {
-    setSelectedOption(option);
+  const handleSelect = (option: Option) => {
+    setSelectedOption(String(option.value));
   };
 
   const handleResize = () => {
@@ -82,7 +68,7 @@ const ShopProduct: React.FC<ShopProductProps> = ({
   }, []);
 
   const handleColorClick = (index: number) => {
-    setClickedColor(index === clickedColor ? 0 : index);
+    setClickedColor(index);
   };
 
   const reviewsComponentState = useAppSelector(
@@ -95,10 +81,9 @@ const ShopProduct: React.FC<ShopProductProps> = ({
         name: title,
         id: id,
         price: currentPrice,
-        quantity: 1,
-        image: ExampleProduct,
-        totalPrice: 0,
-        size: selectedOption || "",
+        quantity,
+        image: product.image,
+        size: selectedOption,
         color: colors[clickedColor]?.name || colors[0]?.name,
       })
     );
@@ -113,40 +98,27 @@ const ShopProduct: React.FC<ShopProductProps> = ({
           <div className="max-width-section ">
             <TitleHeading
               title={title}
-              description="Your one stop market place for all things furniture, accessories and more"
+              description={`${product.category} by ${product.vendor}`}
               showBackButton={true}
             />
 
             <div className="grid lg:grid-cols-2 gap-10 py-7 md:py-16 lg:py-24 border-b border-secondary-green-100/50 text-primary-black-90">
-              <div className="flex gap-[2%]">
-                <div className="w-[23%] grid grid-rows-3  gap-y-3">
-                  {variations?.map((variation, index) => (
-                    <div
-                      key={index}
-                      className="relative w-full h-auto rounded-[8.18px] md:rounded-[15px]"
-                    >
-                      <Image
-                        src={ExampleProduct}
-                        className=""
-                        alt="name"
-                        fill={true}
-                        objectFit="contain rounded-lg md:rounded-[15px]"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="relative bg-[#E3E3E3] w-[75%]  h-[300px] md:h-[500px] rounded-[8.18px] md:rounded-[15px]">
+              <div>
+                <div className="relative bg-[#F4F4F2] w-full  h-[300px] md:h-[500px] rounded-[8.18px] md:rounded-[15px]">
                   <Image
-                    src={ExampleProduct}
-                    className=""
-                    alt="name"
+                    src={product.image}
+                    className="object-contain rounded-lg md:rounded-[15px]"
+                    alt={`${title}`}
                     fill={true}
-                    objectFit="contain rounded-lg md:rounded-[15px]"
+                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    loading="eager"
                   />
 
-                  <div className="absolute py-1 md:py-2  px-4 md:px-8 bg-[#D9D9D9] bottom-8 rounded-r-[5px] text-sm   md:text-base lg:text-lg  font-medium">
-                    Selling fast
-                  </div>
+                  {isTopProduct && (
+                    <div className="absolute py-1 md:py-2  px-4 md:px-8 bg-[#D9D9D9] bottom-8 rounded-r-[5px] text-sm   md:text-base lg:text-lg  font-medium">
+                      Selling fast
+                    </div>
+                  )}
                   <GoHeartFill
                     className={` absolute block xl:hidden text-lg md:text-xl right-4 top-4 cursor-pointer ${
                       isHeartClicked
@@ -167,11 +139,6 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                     <h2 className="font-semibold ">
                       ₦ {currentPrice.toLocaleString()}
                     </h2>
-                    {originalPrice && (
-                      <h2 className="text-[#FF543E] line-through">
-                        ₦ {originalPrice.toLocaleString()}
-                      </h2>
-                    )}
                   </div>
                   <GoHeartFill
                     className={` hidden xl:block text-3xl cursor-pointer ${
@@ -183,18 +150,28 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   />
                 </div>
                 <p className="text-primary-black-90 text-sm leading-6 lg:text-base mr-6 md:mr-0">
-                  Your one stop market place for all things furniture,
-                  accessories and more. Your one stop market place for all
-                  things furniture.
+                  {product.desc}
                 </p>
-                <h2 className="font-semibold text-[13px]  md:text-sm leading-6 lg:text-base">
-                  Delivery duration :{" "}
-                  <span className="font-normal">2 weeks</span>
-                </h2>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] md:text-sm leading-6 lg:text-base">
+                  {[
+                    ["Material", product.material],
+                    ["Dimensions", product.dimensions],
+                    ["Delivery", product.delivery],
+                    ["Sold by", product.vendor],
+                  ].map(([label, value]) => (
+                    <React.Fragment key={label}>
+                      <dt className="font-semibold">{label}</dt>
+                      <dd>{value}</dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
                 <div className="grid xl:flex justify-between gap-y-5 xl:gap-y-0 ">
                   <div>
                     <h2 className="font-semibold text-[13px] md:text-sm  mb-3 md:mb-4 leading-6 lg:text-base">
-                      Variation
+                      Colour:{" "}
+                      <span className="font-normal capitalize">
+                        {colors[clickedColor].name}
+                      </span>
                     </h2>
                     <div className="flex gap-2 md:gap-4">
                       {colors?.map((color, index) => (
@@ -206,12 +183,12 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                           className={`rounded-full  w-7 h-7 md:w-10 md:h-10 bg-white  p-[2px] md:p-[3px]   z-0`}
                           style={{
                             border: ` 3px solid ${
-                              clickedColor === index ? color.color : "white"
+                              clickedColor === index ? "#454545" : "white"
                             }`,
                             ...(isSmallScreen && {
                               // Add your small screen styles here
                               border: `2px solid ${
-                                clickedColor === index ? color.color : "white"
+                                clickedColor === index ? "#454545" : "white"
                               }`,
                             }),
                           }}
@@ -220,7 +197,7 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                             className="w-full h-full  m-auto border-3 border-white rounded-full cursor-pointer "
                             style={{
                               backgroundColor: color.color,
-                              border: clickedColor === index ? "white" : "none",
+                              border: "1px solid #D9D9D9",
                             }}
                           >
                             {" "}
@@ -235,10 +212,10 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                     </h2>
                     <div>
                       <Dropdown
-                        options={options}
+                        options={sizes}
+                        aria-label="Size"
                         value={selectedOption}
                         onChange={handleSelect}
-                        placeholder="size"
                         controlClassName="custom-control"
                         placeholderClassName="custom-placeholder"
                         menuClassName="custom-menu"
@@ -255,11 +232,6 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   <h2 className="font-semibold ">
                     ₦ {currentPrice.toLocaleString()}
                   </h2>
-                  {originalPrice && (
-                    <h2 className="text-[#FF543E] line-through">
-                      ₦ {originalPrice.toLocaleString()}
-                    </h2>
-                  )}
                 </div>
 
                 <div className="flex gap-4 md:gap-6 items-center pt-3 lg:pt-0">
@@ -284,11 +256,9 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   />
 
                   <Counter
-                    onAdd={() => {}}
-                    onSubtract={() => {}}
-                    name={title}
-                    price={currentPrice}
-                    id={id}
+                    count={quantity}
+                    onAdd={() => setQuantity(quantity + 1)}
+                    onSubtract={() => setQuantity(quantity - 1)}
                     largeCounter={true}
                   />
                 </div>
