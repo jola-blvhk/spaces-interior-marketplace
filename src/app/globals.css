@@ -27,3 +27,33 @@ body {
     @apply px-5 md:px-12 lg:px-16;
   }
 }
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-from, 16px));
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--toast-from, 16px));
+  }
+}
+.toast {
+  animation: toast-in 0.3s ease-out;
+}
+.toast-leaving {
+  animation: toast-out 0.2s ease-in forwards;
+}
+@media (min-width: 640px) {
+  .toast {
+    --toast-from: -12px; /* Drops down from the header on larger screens */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast-leaving {
+    animation: none;
+  }
+}

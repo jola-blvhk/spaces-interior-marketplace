@@ -4,6 +4,7 @@ import authSlice from "./auth-slice";
 import { persistReducer } from "redux-persist";
 import storage from "./storage";
 import uiSlice from "./ui-slice";
+import notificationSlice from "./notification-slice";
 import authPageSlice from "./auth-page-slice";
 import reviewsComponentSlice from "./reviews-slice";
 import cartSlice, { CartState } from "./cart-slice";
@@ -26,6 +27,7 @@ const rootReducer = combineReducers({
   auth: authSlice.reducer,
   reviewsComponent: reviewsComponentSlice.reducer,
   ui: uiSlice.reducer,
+  notification: notificationSlice.reducer,
   authPage: authPageSlice.reducer,
   cart: persistReducer<CartState>(cartPersistConfig, cartSlice.reducer),
 });

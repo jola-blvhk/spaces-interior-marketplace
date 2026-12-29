@@ -2,6 +2,7 @@ import Image from "next/image";
 import React from "react";
 import { topProducts } from "@/app/utils/allProducts";
 import Button from "../button";
+import useToast from "@/hooks/useToast";
 
 interface OrderStatusProps {
   status: string;
@@ -14,6 +15,7 @@ const OrderStatus: React.FC<OrderStatusProps> = ({
   orderId,
   cancelDate,
 }) => {
+  const { showComingSoon } = useToast();
   const items = topProducts.slice(0, 4); // Sample order
 
   const getMessage = () => {
@@ -42,7 +44,7 @@ const OrderStatus: React.FC<OrderStatusProps> = ({
 
   const handleButtonClick = () => {
     if (status === "Unsuccessful") {
-      // Handle retry logic
+      showComingSoon("Retrying an order is");
     } else if (status === "Ongoing") {
       window.location.href = `/trackorder/${orderId}`;
     }

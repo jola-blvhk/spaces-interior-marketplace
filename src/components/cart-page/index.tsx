@@ -4,7 +4,8 @@ import React from "react";
 import TitleHeading from "../products-components/title-heading";
 import CartItem from "./cart-item";
 import { useAppDispatch, useAppSelector } from "@/redux";
-import { cartActions } from "@/redux/cart-slice";
+import { cartActions, CartItem as CartItemData } from "@/redux/cart-slice";
+import useToast from "@/hooks/useToast";
 import Button from "../button";
 import { ROUTES } from "@/app/utils/routes";
 import { findProduct } from "@/app/utils/allProducts";
@@ -16,6 +17,18 @@ import EmptyCart from "/public/assets/random/empty-cart.webp";
 
 const Cart = () => {
   const dispatch = useAppDispatch();
+  const { showToast, showComingSoon } = useToast();
+  const removeItem = (item: CartItemData) => {
+    dispatch(cartActions.removeFromCart(item));
+    showToast({
+      type: "success",
+      title: "Removed from cart",
+      message: `${item.name}`,
+      image: findProduct(item.id)?.image,
+      action: { label: "Undo", undo: cartActions.addToCart(item) },
+      group: `cart-${item.id}-${item.size}-${item.color}`,
+    });
+  };
   let total = 0;
   const cartItems = useAppSelector((state) => state.cart.itemsList);
 
@@ -56,7 +69,7 @@ const Cart = () => {
                     onQuantityChange={(quantity) =>
                       dispatch(cartActions.setItemQuantity({ ...item, quantity }))
                     }
-                    onRemove={() => dispatch(cartActions.removeFromCart(item))}
+                    onRemove={() => removeItem(item)}
                   />
                 ))}
             </div>
@@ -74,7 +87,11 @@ const Cart = () => {
               </div>
 
               <div className="pt-4">
-                <Button title="Check out" onclick={() => {}} backgroundImage />
+                <Button
+                  title="Check out"
+                  onclick={() => showComingSoon("Checkout is")}
+                  backgroundImage
+                />
               </div>
               <div className="pt-5 md:pt-7  ">
                 <p className="mb-3  text-sm text-center md:text-left lg:text-lg xl:text-xl">
