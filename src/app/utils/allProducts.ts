@@ -4,11 +4,12 @@ export interface Product {
   id: string;
   name: string;
   desc: string;
-  price: number; // In naira
+  price: number; // In naira, for the first size
   category: string;
   vendor: string;
   colors: string[]; // Names from productColors; the photo shows the first one
   sizes: string[];
+  sizePrices?: number[]; // One for each size, when they cost different amounts
   material: string;
   dimensions: string;
   delivery: string;
@@ -38,7 +39,10 @@ export const productColors = [
 // reads products from catalogue.json, so replace that file before launch.
 export const allProducts: Product[] = catalogue;
 
+export const priceFor = ({ price, sizes, sizePrices }: Product, size: string) =>
+  sizePrices?.[sizes.indexOf(size)] ?? price;
+
 export const topProducts = allProducts.slice(0, 10);
 
-export const findProduct = (id: string | String) =>
+export const findProduct = (id: string) =>
   allProducts.find((product) => product.id === id);

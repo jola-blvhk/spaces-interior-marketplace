@@ -1,60 +1,77 @@
 "use client";
 
-import Image, { StaticImageData } from "next/image";
+import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { MdDelete } from "react-icons/md";
 import Dropdown from "react-dropdown";
 import "react-dropdown/style.css";
 import { Counter } from "../counter";
+import { CartItem as CartItemData } from "@/redux/cart-slice";
+import { Product } from "@/app/utils/allProducts";
 
 interface CartItemProps {
-  image: StaticImageData | string;
-  name: string | String;
-  price: number;
-  colorOptions: string[];
-  sizeOptions: string[];
-  selectedColor: string;
-  selectedSize: string;
-  onOptionsChange: (changes: { size?: string; color?: string }) => void;
-  quantity: number;
+  item: CartItemData;
+  product: Product;
+  price: number; // For one, in the chosen size
+  total: number;
   onQuantityChange: (quantity: number) => void;
+  onOptionsChange: (changes: { size?: string; color?: string }) => void;
   onRemove: () => void;
 }
 const CartItem: React.FC<CartItemProps> = ({
-  image,
-  name,
+  item,
+  product,
   price,
-  quantity,
+  total,
   onQuantityChange,
-  onRemove,
-  colorOptions,
-  sizeOptions,
-  selectedColor,
-  selectedSize,
   onOptionsChange,
+  onRemove,
 }) => {
+  const { name, image, colors, sizes } = product;
+  const { quantity } = item;
+  const href = `/shop/${product.id}`;
+
   return (
     <div className="flex items-center text-primary-black-90 text-sm lg:text-base  gap-x-4 md:gap-x-6 ">
-      <div className="relative  w-32 h-32 md:w-36 md:h-36 rounded-[11px] md:rounded-[15px]">
+      <Link
+        href={href}
+        aria-hidden
+        tabIndex={-1}
+        className="relative shrink-0 w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-[11px] md:rounded-[15px]"
+      >
         <Image
           src={image}
           className="object-cover rounded-[11px] md:rounded-[15px]"
-          alt={`${name}`}
+          alt=""
           fill={true}
           sizes="144px"
+          loading="eager"
         />
-      </div>
-      <div className=" h-full gap-y-3 md:gap-y-4 grid justify-between">
-        <h3 className="line-clamp-2 ">{name}</h3>
-        <h3 className=" line-clamp-1  font-semibold">
-          ₦ {price?.toLocaleString()}
+      </Link>
+      <div className="min-w-0 h-full gap-y-3 md:gap-y-4 grid justify-between">
+        <h3 className="line-clamp-2 ">
+          <Link
+            href={href}
+            className="hover:text-secondary-green-100 hover:underline underline-offset-4"
+          >
+            {name}
+          </Link>
         </h3>
-        <div className="flex gap-2 md:gap-3 divide-x ">
-          {colorOptions && (
+        <h3 className=" line-clamp-1  font-semibold">
+          ₦ {total.toLocaleString()}
+          {quantity > 1 && (
+            <span className="ml-2 text-xs font-normal lg:text-sm">
+              ₦ {price.toLocaleString()} each
+            </span>
+          )}
+        </h3>
+        <div className="flex flex-wrap gap-2 md:gap-3">
+          {colors.length > 0 && (
             <Dropdown
-              options={colorOptions}
-              value={selectedColor}
+              options={colors}
+              value={item.color}
               onChange={(option) =>
                 onOptionsChange({ color: String(option.value) })
               }
@@ -73,14 +90,13 @@ const CartItem: React.FC<CartItemProps> = ({
           )}
 
           <div className="flex items-center gap-2">
-            {sizeOptions && (
+            {sizes.length > 0 && (
               <Dropdown
-                options={sizeOptions}
-                value={selectedSize || null}
+                options={sizes}
+                value={item.size}
                 onChange={(option) =>
                   onOptionsChange({ size: String(option.value) })
                 }
-                placeholder="size"
                 aria-label="Size"
                 className="w-fit max-w-fit"
                 controlClassName=" border-none text-sm lg:text-base  flex items-center gap-3 cursor-pointer p-0 pl-2 md:pl-3"

@@ -45,9 +45,6 @@ const ShopProduct = ({
             product={product}
             isTopProduct={topProducts.includes(product)}
             similarProducts={similarProducts}
-            rating={0}
-            numberofReviews={0}
-            customerReviews={[]}
           />
         </div>
       </RootLayout>

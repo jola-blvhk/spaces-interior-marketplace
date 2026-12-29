@@ -2,6 +2,7 @@ These photos are from Amazon Berkeley Objects (c) Amazon.com, licensed under CC 
 https://amazon-berkeley-objects.s3.amazonaws.com/index.html
 https://creativecommons.org/licenses/by/4.0/
 Changes made: cropped, resized, background tinted, converted to WebP.
+Close-ups in /assets/reviews are cropped from the same photos.
 Photos in this folder that are not listed came from the original site design.
 
 all-season-duvet.webp  ABO image 81odoIqRaGL, item B00MTKNTC0

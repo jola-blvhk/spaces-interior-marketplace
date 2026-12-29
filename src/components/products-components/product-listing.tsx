@@ -64,12 +64,7 @@ const ProductListing: React.FC<ProductListingProps> = ({
             {visibleResults.map((product, index) => (
               <ProductBox
                 key={product.id}
-                id={product.id}
-                price={product.price}
-                name={product.name}
-                desc={product.desc}
-                image={product.image}
-                cutout={product.cutout}
+                product={product}
                 eager={index < 4}
               />
             ))}

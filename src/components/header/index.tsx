@@ -15,10 +15,12 @@ import { IoMdClose } from "react-icons/io";
 import { uiActions } from "@/redux/ui-slice";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ROUTES } from "@/app/utils/routes";
+import { DESIGN_STUDIO_URL, ROUTES } from "@/app/utils/routes";
 import "animate.css";
 import "animate.css/animate.min.css";
 import SearchForm from "../search-form";
+import CountBadge from "./count-badge";
+import useCart from "@/hooks/useCart";
 
 const Header = () => {
   const authState = useAppSelector((state) => state.auth.authState);
@@ -26,6 +28,7 @@ const Header = () => {
   const setHamburgerState = uiActions.setHamburgerState;
   const dispatch = useAppDispatch();
   const pathName = usePathname();
+  const { count: cartCount } = useCart();
 
   const isCategoriesPage = pathName.startsWith("/categories");
   const isProfilePage = pathName.startsWith("/profile");
@@ -55,9 +58,12 @@ const Header = () => {
               )}
 
               <div className="hidden md:flex items-center gap-6 lg:gap-12 text-primary-black-90">
-                <h2 className=" cursor-pointer hover:text-secondary-green-100">
-                  Design with us
-                </h2>
+                <a href={DESIGN_STUDIO_URL} target="_blank" rel="noopener">
+                  <h2 className=" cursor-pointer hover:text-secondary-green-100">
+                    Design with us
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </h2>
+                </a>
                 <Link href={ROUTES.Categories}>
                   <h2
                     className={` cursor-pointer text-primary-black-90 hover:text-secondary-green-100 ${
@@ -99,12 +105,19 @@ const Header = () => {
                     alt="profile"
                   />
                 </Link>
-                <Link href={ROUTES.Cart}>
+                <Link
+                  href={ROUTES.Cart}
+                  aria-label={`Cart, ${cartCount} ${
+                    cartCount === 1 ? "item" : "items"
+                  }`}
+                  className="relative"
+                >
                   <Image
                     className=" cursor-pointer w-7 h-7"
                     src={CartGreen}
-                    alt="cart"
+                    alt=""
                   />
+                  <CountBadge count={cartCount} />
                 </Link>
               </div>
             </div>
@@ -112,7 +125,7 @@ const Header = () => {
             {/*desktop profile, cart and auth */}
             <div className="hidden md:grid justify-end">
               {authState && (
-                <div className="flex  items-center ml-0 gap-[49px] w-fit">
+                <div className="flex  items-center ml-0 gap-7 w-fit">
                   <Link href={ROUTES.Search} className="xl:hidden">
                     <Image className="w-7 h-7" src={Search} alt="search" />
                   </Link>
@@ -130,12 +143,19 @@ const Header = () => {
                     </Link>
                   </div>
 
-                  <Link href={ROUTES.Cart}>
+                  <Link
+                  href={ROUTES.Cart}
+                  aria-label={`Cart, ${cartCount} ${
+                    cartCount === 1 ? "item" : "items"
+                  }`}
+                  className="relative"
+                >
                     <Image
                       className=" cursor-pointer w-7 h-7"
                       src={isCartPage ? CartTwoGreen : Cart2}
-                      alt="cart"
+                      alt=""
                     />
+                    <CountBadge count={cartCount} />
                   </Link>
                 </div>
               )}
@@ -168,16 +188,19 @@ const Header = () => {
         {hamburgerState ? (
           <div className="bg-primary-white-100  top-full  md:hidden overflow-hidden ">
             <ul className=" absolute pb-8 top-full w-full grid justify-center bg-primary-white-100 z-[10000000000] animate__animated animate__slideInDown">
-              <Link
-                href={ROUTES.Home}
+              <a
+                href={DESIGN_STUDIO_URL}
+                target="_blank"
+                rel="noopener"
                 onClick={() => {
                   dispatch(setHamburgerState(false));
                 }}
               >
                 <li className="text-primary-black-100 text-sm hover:text-secondary-green-100 hover:cursor-pointer transition ease-in-out delay-150 text-center  pt-8 pb-3 ">
                   Design with us
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </li>
-              </Link>
+              </a>
               <Link
                 href={ROUTES.Categories}
                 onClick={() => {

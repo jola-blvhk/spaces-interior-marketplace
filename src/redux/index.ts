@@ -6,7 +6,8 @@ import storage from "./storage";
 import uiSlice from "./ui-slice";
 import notificationSlice from "./notification-slice";
 import authPageSlice from "./auth-page-slice";
-import reviewsComponentSlice from "./reviews-slice";
+import reviewsComponentSlice, { IReviewsComponentState } from "./reviews-slice";
+import wishlistSlice, { WishlistState } from "./wishlist-slice";
 import cartSlice, { CartState } from "./cart-slice";
 
 // configure which key we want to persist
@@ -19,16 +20,23 @@ import cartSlice, { CartState } from "./cart-slice";
 const cartPersistConfig = {
   key: "cart-v2", // Change this to empty saved carts when products are replaced
   storage,
-  whitelist: ["itemsList", "totalQuantity"],
+  whitelist: ["itemsList"],
 };
 
 const rootReducer = combineReducers({
   // auth: persistReducer(authPersistConfig, authSlice.reducer),
   auth: authSlice.reducer,
-  reviewsComponent: reviewsComponentSlice.reducer,
+  reviewsComponent: persistReducer<IReviewsComponentState>(
+    { key: "reviews", storage, whitelist: ["myReviews"] },
+    reviewsComponentSlice.reducer
+  ),
   ui: uiSlice.reducer,
   notification: notificationSlice.reducer,
   authPage: authPageSlice.reducer,
+  wishlist: persistReducer<WishlistState>(
+    { key: "wishlist", storage },
+    wishlistSlice.reducer
+  ),
   cart: persistReducer<CartState>(cartPersistConfig, cartSlice.reducer),
 });
 

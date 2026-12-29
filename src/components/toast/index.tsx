@@ -120,12 +120,18 @@ const ToastCard = ({ toast }: { toast: Toast }) => {
 
 const Toaster = () => {
   const toasts = useAppSelector((state) => state.notification.toasts);
+  // The reviews panel has its score at the top, so keep toasts off it.
+  const isPanelOpen = useAppSelector(
+    (state) => state.reviewsComponent.reviewsComponentState
+  );
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-[10000001] flex flex-col gap-3 sm:bottom-auto sm:left-auto sm:right-8 sm:top-28 sm:w-[380px]"
+      className={`pointer-events-none fixed inset-x-4 bottom-4 z-[10000001] flex flex-col gap-3 sm:left-auto sm:right-8 sm:w-[380px] ${
+        isPanelOpen ? "sm:bottom-8" : "sm:bottom-auto sm:top-28"
+      }`}
     >
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} />
