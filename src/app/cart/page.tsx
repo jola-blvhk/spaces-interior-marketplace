@@ -1,6 +1,7 @@
+"use client";
+
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
 import React from "react";
 const CartPage = dynamic(() => import("@/components/cart-page"), {
   ssr: false,
@@ -9,9 +10,7 @@ const CartPage = dynamic(() => import("@/components/cart-page"), {
 const Cart = () => {
   return (
     <>
-      <Head>
-        <title>Cart | Spaces</title>
-      </Head>
+      <title>Cart | Spaces</title>
       <RootLayout>
         <div className="  pt-24 md:pt-32">
           <CartPage />

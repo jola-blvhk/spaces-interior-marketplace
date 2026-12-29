@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import ExampleProduct from "/public/assets/products/example-product.png";
+import { topProducts } from "@/app/utils/allProducts";
 import Button from "../button";
 
 interface OrderStatusProps {
@@ -14,7 +14,7 @@ const OrderStatus: React.FC<OrderStatusProps> = ({
   orderId,
   cancelDate,
 }) => {
-  const variations = [1, 2, 3, 4];
+  const items = topProducts.slice(0, 4); // Sample order
 
   const getMessage = () => {
     switch (status) {
@@ -67,16 +67,17 @@ const OrderStatus: React.FC<OrderStatusProps> = ({
       </div>
 
       <div className="h-auto grid grid-cols-4 w-fit gap-1 md:gap-2">
-        {variations.map((variation, index) => (
+        {items.map((item) => (
           <div
-            key={index}
+            key={item.id}
             className="relative  w-16 h-16 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-[7.92px] md:rounded-[15px]"
           >
             <Image
-              src={ExampleProduct ? ExampleProduct : ""}
+              src={item.image}
               className="object-cover rounded-[7.92px] md:rounded-[15px]"
-              alt="name"
+              alt={item.name}
               fill={true}
+              sizes="112px"
             />
           </div>
         ))}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { ROUTES } from "@/app/utils/routes";
 import Instagram from "/public/assets/social-media/instagram.svg";
 import linkedin from "/public/assets/social-media/linkedin.svg";
 import gmail from "/public/assets/social-media/gmail.svg";
@@ -65,8 +66,8 @@ const Footer = () => {
             Help and Information
           </h4>
           <div className=" grid gap-1 md:gap-2 text-sm text-primary-black-100 md:text-base lg:text-lg">
-            <p>Help</p>
-            <p>Track Order</p>
+            <Link href={ROUTES.Faqs}>Help</Link>
+            <Link href={ROUTES.TrackOrder}>Track Order</Link>
             <p>Sitemap</p>
           </div>
         </div>
@@ -85,7 +86,7 @@ const Footer = () => {
             Become a vendor
           </h4>
           <div className=" grid gap-1 md:gap-2 text-sm text-primary-black-100 md:text-base  lg:text-lg">
-            <p>Sell with us</p>
+            <Link href="https://vendor-spaces.vercel.app">Sell with us</Link>
             <p>Vendor help center</p>
             <p>Become a partner</p>
           </div>
@@ -113,6 +114,23 @@ const Footer = () => {
           />
         </Link>
       </div>
+      <p className="pb-6 text-center text-[11px] text-primary-black-90">
+        Some product photos from{" "}
+        <a
+          href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html"
+          className="underline"
+        >
+          Amazon Berkeley Objects
+        </a>
+        , © Amazon.com, edited and used under{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          className="underline"
+        >
+          CC BY 4.0
+        </a>
+        .
+      </p>
     </div>
   );
 };

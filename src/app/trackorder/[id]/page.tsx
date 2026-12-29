@@ -1,7 +1,8 @@
+"use client";
+
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
-import React from "react";
+import React, { use } from "react";
 const TrackOrderPage = dynamic(() => import("@/components/track-order-page"), {
   ssr: false,
 });
@@ -9,18 +10,16 @@ const TrackOrderPage = dynamic(() => import("@/components/track-order-page"), {
 const TrackOrder = ({
   params,
 }: {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }) => {
+  const { id } = use(params);
+
   return (
     <>
-      <Head>
-        <title>Track Order | Spaces</title>
-      </Head>
+      <title>Track Order | Spaces</title>
       <RootLayout>
         <div className=" pt-24 md:pt-32 ">
-          <TrackOrderPage trackingNumber={params.id} />
+          <TrackOrderPage trackingNumber={id} />
         </div>
       </RootLayout>
     </>

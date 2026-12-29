@@ -3,7 +3,7 @@ import { MdClose } from "react-icons/md";
 import StarRating from "../StarRating";
 import { CustomerReview } from "@/app/types/reviewTypes";
 import Image from "next/image";
-import EmptyReview from "/public/assets/random/empty-review.png";
+import EmptyReview from "/public/assets/random/empty-review.webp";
 
 interface ReviewComponentProps {
   modalClose: () => void;
@@ -82,17 +82,16 @@ const ReviewComponent: React.FC<ReviewComponentProps> = ({
               <p className="text-primary-black-90 text-xs md:text-sm">
                 {review?.review}
               </p>
-              {review.images.map(({ imageSrc, index }: any) => (
+              {review.images.map((imageSrc: string, index: number) => (
                 <div
                   key={index}
                   className="relative bg-[#E3E3E3] w-full h-[200px] md:h-[300px] max-h-[300px] rounded-lg md:rounded-[15px]"
                 >
                   <Image
-                    src={imageSrc ? imageSrc : ""}
+                    src={imageSrc}
                     alt="review picture"
                     fill={true}
-                    objectFit="contain"
-                    className="rounded-lg md:rounded-[15px]"
+                    className="object-contain rounded-lg md:rounded-[15px]"
                   />
                 </div>
               ))}

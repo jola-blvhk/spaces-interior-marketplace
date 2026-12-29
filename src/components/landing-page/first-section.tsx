@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { IoSearch } from "react-icons/io5";
+import SearchForm from "../search-form";
 import VendorProductFilter from "../filter/vendor-product";
 import { SlideType, VendorProductSlide } from "../slider/vendor-product-slide";
 import Button from "../button";
-import Link from "next/link";
+import { ROUTES } from "@/app/utils/routes";
 
 const FirstSection = () => {
-  const [searchValue, setSearchValue] = useState("");
   const [selectedSection, setSelectedSection] = useState<SlideType>(
     SlideType.Product
   );
@@ -18,22 +17,13 @@ const FirstSection = () => {
   const handleSectionClick = (section: SlideType) => {
     setSelectedSection(section);
   };
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value);
-  };
   return (
     <div className="padding-section bg-primary-white-100">
       <div className="max-width-section grid gap-5 w-full justify-center">
-        <div className=" rounded-[10px] md:rounded-[15px] flex m-auto items-center gap-2 py-3 px-4 md:px-6  cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9] w-full max-w-[400px] md:w-[420px] md:max-w-[420px] box-border rotate-[0.02deg]">
-          <IoSearch className="text-[#737373B2] text-3xl" />
-          <input
-            placeholder="Search for furniture, accessories and more"
-            defaultValue={searchValue}
-            className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-xs placeholder:md:text-sm  text-sm tracking-wider"
-            // onClick={handleSearchClicked}
-            onChange={handleChange}
-          />
-        </div>
+        <SearchForm
+          placeholder="Search for furniture, accessories and more"
+          className="flex m-auto w-full max-w-[420px]"
+        />
 
         <div className="text-center ">
           <h1 className="text-secondary-green-100 text-xl md:text-3xl lg:text-4xl font-medium leading-[30px]md:leading-[33px] lg:leading-[55px]">
@@ -56,9 +46,7 @@ const FirstSection = () => {
           </div>
           <VendorProductSlide type={selectedSection} />
           <div className=" w-[200px] md:w-[220px] pt-4  m-auto">
-            <Link href="/categories">
-              <Button title="View More" greenBackground onclick={() => {}} />
-            </Link>
+            <Button title="View More" greenBackground href={ROUTES.Categories} />
           </div>
         </section>
       </div>

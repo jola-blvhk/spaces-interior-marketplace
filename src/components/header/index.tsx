@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useState } from "react";
+import React from "react";
 import Search from "../../assets/icons/search.svg";
 import Cart2 from "../../assets/icons/cart-2.svg";
 import CartTwoGreen from "/public/assets/icons/cart-two-green.svg";
@@ -18,20 +18,14 @@ import Link from "next/link";
 import { ROUTES } from "@/app/utils/routes";
 import "animate.css";
 import "animate.css/animate.min.css";
-import { FiSearch } from "react-icons/fi";
-import path from "path";
+import SearchForm from "../search-form";
 
 const Header = () => {
-  const [searchValue, setSearchValue] = useState("");
   const authState = useAppSelector((state) => state.auth.authState);
   const hamburgerState = useAppSelector((state) => state.ui.hamBurgerState);
   const setHamburgerState = uiActions.setHamburgerState;
   const dispatch = useAppDispatch();
   const pathName = usePathname();
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value);
-  };
 
   const isCategoriesPage = pathName.startsWith("/categories");
   const isProfilePage = pathName.startsWith("/profile");
@@ -95,6 +89,9 @@ const Header = () => {
             {/* mobile profile and cart */}
             <div className="grid justify-end md:hidden">
               <div className="flex items-center justify-between gap-3">
+                <Link href={ROUTES.Search}>
+                  <Image className="w-6 h-6" src={Search} alt="search" />
+                </Link>
                 <Link href={ROUTES.Profile}>
                   <Image
                     className=" cursor-pointer w-7 h-7 "
@@ -116,22 +113,14 @@ const Header = () => {
             <div className="hidden md:grid justify-end">
               {authState && (
                 <div className="flex  items-center ml-0 gap-[49px] w-fit">
-                  <Image
-                    className="block xl:hidden w-7 h-7"
-                    src={Search}
-                    alt="search"
-                  />
+                  <Link href={ROUTES.Search} className="xl:hidden">
+                    <Image className="w-7 h-7" src={Search} alt="search" />
+                  </Link>
                   <div className="flex items-center gap-7">
-                    <div className=" md:hidden xl:flex rounded-[10px] md:rounded-[15px] flex m-auto items-center gap-2 py-3 px-4 md:px-6  cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9]  max-w-[350px]  box-border rotate-[0.02deg]">
-                      <input
-                        placeholder="Search"
-                        defaultValue={searchValue}
-                        className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-xs placeholder:md:text-sm placeholder:lg:text-base  text-sm md:text-base tracking-wider"
-                        // onClick={handleSearchClicked}
-                        onChange={handleChange}
-                      />
-                      <FiSearch className="text-[#737373B2] text-3xl font-bold" />
-                    </div>
+                    <SearchForm
+                      placeholder="Search"
+                      className="hidden xl:flex max-w-[350px]"
+                    />
                     <Link href={ROUTES.Profile}>
                       <Image
                         className=" cursor-pointer w-7 h-7"

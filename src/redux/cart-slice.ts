@@ -12,7 +12,16 @@ interface CartItem {
   image: StaticImageData | string;
 }
 
-interface CartState {
+// The same product in another size or colour is a separate line in the cart.
+type CartLine = Pick<CartItem, "id" | "size" | "color">;
+
+const isSameLine = (a: CartLine, b: CartLine) =>
+  a.id === b.id && a.size === b.size && a.color === b.color;
+
+const countItems = (items: CartItem[]) =>
+  items.reduce((total, item) => total + item.quantity, 0);
+
+export interface CartState {
   itemsList: CartItem[];
   totalQuantity: number;
   showCart: boolean;
@@ -37,44 +46,75 @@ const cartSlice = createSlice({
       state.totalQuantity = action.payload.totalQuantity;
       state.itemsList = action.payload.itemsList;
     },
-    addToCart(state, action: PayloadAction<CartItem>) {
+    addToCart(state, action: PayloadAction<Omit<CartItem, "totalPrice">>) {
       state.changed = true;
       const newItem = action.payload;
-      const existingItem = state.itemsList.find(
-        (item) => item.id === newItem.id
+      const existingItem = state.itemsList.find((item) =>
+        isSameLine(item, newItem)
       );
 
       if (existingItem) {
-        existingItem.quantity++;
-        existingItem.totalPrice += newItem.price;
+        existingItem.quantity += newItem.quantity;
+        existingItem.totalPrice = existingItem.price * existingItem.quantity;
       } else {
         state.itemsList.push({
-          id: newItem.id,
-          price: newItem.price,
-          quantity: 1,
-          totalPrice: newItem.price,
-          name: newItem.name,
-          size: newItem.size,
-          color: newItem.color,
-          image: newItem.image,
+          ...newItem,
+          totalPrice: newItem.price * newItem.quantity,
         });
-        state.totalQuantity++;
+      }
+      state.totalQuantity = countItems(state.itemsList);
+    },
+    setItemQuantity(
+      state,
+      action: PayloadAction<CartLine & { quantity: number }>
+    ) {
+      const existingItem = state.itemsList.find((item) =>
+        isSameLine(item, action.payload)
+      );
+
+      if (existingItem && action.payload.quantity >= 1) {
+        state.changed = true;
+        existingItem.quantity = action.payload.quantity;
+        existingItem.totalPrice = existingItem.price * existingItem.quantity;
+        state.totalQuantity = countItems(state.itemsList);
       }
     },
-    removeFromCart(state, action: PayloadAction<string>) {
-      state.changed = true;
-      const id = action.payload;
-      const existingItem = state.itemsList.find((item) => item.id === id);
+    changeItemOptions(
+      state,
+      action: PayloadAction<{
+        item: CartLine;
+        changes: { size?: string; color?: string };
+      }>
+    ) {
+      const { item, changes } = action.payload;
+      const existingItem = state.itemsList.find((line) =>
+        isSameLine(line, item)
+      );
+      if (!existingItem) return;
 
-      if (existingItem) {
-        if (existingItem.quantity === 1) {
-          state.itemsList = state.itemsList.filter((item) => item.id !== id);
-          state.totalQuantity--;
-        } else {
-          existingItem.quantity--;
-          existingItem.totalPrice -= existingItem.price;
-        }
+      const updated = { ...existingItem, ...changes };
+      const duplicate = state.itemsList.find(
+        (line) => line !== existingItem && isSameLine(line, updated)
+      );
+      state.changed = true;
+
+      if (duplicate) {
+        // That size and colour is already in the cart, so combine the two.
+        duplicate.quantity += existingItem.quantity;
+        duplicate.totalPrice = duplicate.price * duplicate.quantity;
+        state.itemsList = state.itemsList.filter(
+          (line) => line !== existingItem
+        );
+      } else {
+        Object.assign(existingItem, changes);
       }
+    },
+    removeFromCart(state, action: PayloadAction<CartLine>) {
+      state.changed = true;
+      state.itemsList = state.itemsList.filter(
+        (item) => !isSameLine(item, action.payload)
+      );
+      state.totalQuantity = countItems(state.itemsList);
     },
     setShowCart(state) {
       state.showCart = !state.showCart;

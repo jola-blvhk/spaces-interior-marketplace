@@ -1,5 +1,3 @@
-import Categories from "../categories/page";
-
 export const ROUTES = {
   Home: "/",
   AuthLayout: "/auth",
@@ -8,4 +6,6 @@ export const ROUTES = {
   Cart: "/cart",
   Profile: "/profile",
   Faqs: "/faqs",
+  Search: "/search",
+  TrackOrder: "/trackorder",
 };

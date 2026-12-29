@@ -1,6 +1,7 @@
+"use client";
+
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
 import React from "react";
 const ProfilePage = dynamic(() => import("@/components/profile-page"), {
   ssr: false,
@@ -9,9 +10,7 @@ const ProfilePage = dynamic(() => import("@/components/profile-page"), {
 const Profile = () => {
   return (
     <>
-      <Head>
-        <title>Profile | Spaces</title>
-      </Head>
+      <title>Profile | Spaces</title>
       <RootLayout>
         <div className="  pt-24 md:pt-32">
           <ProfilePage />

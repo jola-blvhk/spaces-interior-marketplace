@@ -1,54 +1,49 @@
 import RootLayout from "@/components/Layout";
-import dynamic from "next/dynamic";
-import Head from "next/head";
-import VendorsCategoriesPagee from "@/components/categories-page/vendor-categories-page";
+import VendorsCategoriesPage from "@/components/categories-page/vendor-categories-page";
 import React from "react";
-const VendorsCategoriesPage = dynamic(
-  () => import("@/components/categories-page/products-categories-page"),
-  {
-    ssr: false,
-  }
-);
+import Yellowcraft from "/public/assets/vendors-categories/yellowcraft.svg";
+import Beveledge from "/public/assets/vendors-categories/beveledge.webp";
+import WoodTerritory from "/public/assets/vendors-categories/wood.webp";
+import FurnitureSquare from "/public/assets/vendors-categories/furnituresquare.webp";
+import Candl from "/public/assets/vendors-categories/candl.webp";
+import Empreyer from "/public/assets/vendors-categories/emperyer.webp";
 
 const VendorLogos = [
   {
     name: "Yellowcraft",
-    image: "/public/assets/vendors-categories/yellowcraft.svg",
+    image: Yellowcraft,
   },
   {
     name: "Beveledge",
-    image: "/public/assets/vendors-categories/beveledge.svg",
+    image: Beveledge,
   },
   {
-    name: "WoodTerritory",
-    image: "/public/assets/vendors-categories/wood.svg",
+    name: "Wood Territory",
+    image: WoodTerritory,
   },
   {
-    name: "FurnitureSquare",
-    image: "/public/assets/vendors-categories/furnituresquare.svg",
+    name: "Furniture Square",
+    image: FurnitureSquare,
   },
-  { name: "Candl", image: "/public/assets/vendors-categories/candl.svg" },
-  { name: "Empreyer", image: "/public/assets/vendors-categories/emperyer.svg" },
+  { name: "Candl", image: Candl },
+  { name: "Empreyer", image: Empreyer },
 ];
 
-const VendorsCategories = ({
+const VendorsCategories = async ({
   params,
 }: {
-  params: {
-    vendorsId: string;
-  };
+  params: Promise<{ vendorsId: string }>;
 }) => {
-  const logo = VendorLogos.find((vendor) => vendor.name === params.vendorsId);
+  const vendorName = decodeURIComponent((await params).vendorsId);
+  const logo = VendorLogos.find((vendor) => vendor.name === vendorName);
 
   return (
     <>
-      <Head>
-        <title>Vendors Categories | Spaces</title>
-      </Head>
+      <title>{`${vendorName} | Spaces`}</title>
       <RootLayout>
         <div className="pt-24 md:pt-32">
-          <VendorsCategoriesPagee
-            title={params.vendorsId}
+          <VendorsCategoriesPage
+            title={vendorName}
             vendorSrcLogo={logo && logo?.image}
           />
         </div>

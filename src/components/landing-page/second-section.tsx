@@ -2,33 +2,12 @@ import Image from "next/image";
 import React from "react";
 import Button from "../button";
 import Cart from "../../assets/icons/cart.svg";
-import RoughBackground from "/public/assets/background-images/roughTexture.jpg";
-import SmoothBackground from "/public/assets/background-images/smoothTexture.jpg";
-import topProduct1 from "/public/assets/top-products/topProduct1.svg";
-import topProduct2 from "/public/assets/top-products/topProduct2.svg";
-import topProduct3 from "/public/assets/top-products/topProduct3.svg";
-import topProduct4 from "/public/assets/top-products/topProduct4.svg";
-import topProduct5 from "/public/assets/top-products/topProduct5.svg";
-import topProduct6 from "/public/assets/top-products/topProduct6.svg";
-import topProduct7 from "/public/assets/top-products/topProduct7.svg";
-import topProduct8 from "/public/assets/top-products/topProduct8.svg";
-import topProduct9 from "/public/assets/top-products/topProduct9.svg";
+import SmoothBackground from "/public/assets/background-images/smoothTexture.webp";
 import Link from "next/link";
 import { ROUTES } from "@/app/utils/routes";
+import { topProducts } from "@/app/utils/allProducts";
 
 const SecondSection = () => {
-  const topProducts = [
-    topProduct1,
-    topProduct2,
-    topProduct3,
-    topProduct4,
-    topProduct5,
-    topProduct6,
-    topProduct7,
-    topProduct8,
-    topProduct9,
-    topProduct1,
-  ];
   return (
     <div className={`relative  z-20 md:py-4  w-full m-auto h-full  `}>
       <div className={`relative   z-40 m-auto  py-8 md:py-10 px-1 md:px-3 `}>
@@ -36,26 +15,32 @@ const SecondSection = () => {
           Top Products
         </h1>
         <div className="grid grid-cols-2 lg:grid-cols-5 py-6 md:py-12 justify-between gap-1 md:gap-3">
-          {topProducts?.map((product, index) => (
-            <div key={index} className="w-full h-full">
+          {topProducts.map((product) => (
+            <Link
+              key={product.id}
+              href={`/shop/${product.id}`}
+              className="w-full h-full"
+            >
               <Image
-                src={product}
-                alt="top product"
-                className="object-cover w-full h-auto"
+                src={product.image}
+                width={400}
+                height={400}
+                alt={product.name}
+                sizes="(min-width: 1024px) 20vw, 50vw"
+                className="object-cover w-full aspect-square"
               />
-            </div>
+            </Link>
           ))}
         </div>
         <div className="m-auto w-[50%] md:w-[180px]">
-          <Link href={ROUTES.TopProducts}>
-            <Button title="Shop now" icon={Cart} onclick={() => {}} />
-          </Link>
+          <Button title="Shop now" icon={Cart} href={ROUTES.TopProducts} />
         </div>
       </div>
 
       <Image
         src={SmoothBackground}
-        alt="rug"
+        alt=""
+        sizes="100vw"
         className="w-full object-cover h-auto"
         fill={true}
       />

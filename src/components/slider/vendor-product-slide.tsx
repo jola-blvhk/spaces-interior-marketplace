@@ -6,29 +6,29 @@ import "swiper/css/effect-fade";
 import SwiperCore from "swiper";
 import { Autoplay, EffectFade } from "swiper/modules";
 import Image from "next/image";
-import vendor1Svg from "/public/assets/vendors/vendor1.svg";
-import vendor2Svg from "/public/assets/vendors/vendor2.svg";
-import vendor3Svg from "/public/assets/vendors/vendor3.svg";
-import vendor4Svg from "/public/assets/vendors/vendor4.svg";
-import vendor5Svg from "/public/assets/vendors/vendor5.svg";
-import product1Svg from "/public/assets/products/product1.svg";
-import product2Svg from "/public/assets/products/product2.svg";
-import product3Svg from "/public/assets/products/product3.svg";
-import product4Svg from "/public/assets/products/product4.svg";
-import product5Svg from "/public/assets/products/product5.svg";
+import vendor1Image from "/public/assets/vendors/vendor1.webp";
+import vendor2Image from "/public/assets/vendors/vendor2.webp";
+import vendor3Image from "/public/assets/vendors/vendor3.webp";
+import vendor4Image from "/public/assets/vendors/vendor4.webp";
+import vendor5Image from "/public/assets/vendors/vendor5.webp";
+import product1Image from "/public/assets/products/product1.webp";
+import product2Image from "/public/assets/products/product2.webp";
+import product3Image from "/public/assets/products/product3.webp";
+import product4Image from "/public/assets/products/product4.webp";
+import product5Image from "/public/assets/products/product5.webp";
 
 type VendorImage =
-  | typeof vendor1Svg
-  | typeof vendor2Svg
-  | typeof vendor3Svg
-  | typeof vendor4Svg
-  | typeof vendor5Svg;
+  | typeof vendor1Image
+  | typeof vendor2Image
+  | typeof vendor3Image
+  | typeof vendor4Image
+  | typeof vendor5Image;
 type ProductImage =
-  | typeof product1Svg
-  | typeof product2Svg
-  | typeof product3Svg
-  | typeof product4Svg
-  | typeof product5Svg;
+  | typeof product1Image
+  | typeof product2Image
+  | typeof product3Image
+  | typeof product4Image
+  | typeof product5Image;
 
 type SlideImage = VendorImage | ProductImage;
 export enum SlideType {
@@ -46,14 +46,14 @@ export const VendorProductSlide: React.FC<VendorProductSlideProps> = ({
 
   useEffect(() => {
     if (type === "vendor") {
-      setImages([vendor1Svg, vendor2Svg, vendor3Svg, vendor4Svg, vendor5Svg]);
+      setImages([vendor1Image, vendor2Image, vendor3Image, vendor4Image, vendor5Image]);
     } else if (type === "product") {
       setImages([
-        product1Svg,
-        product2Svg,
-        product3Svg,
-        product4Svg,
-        product5Svg,
+        product1Image,
+        product2Image,
+        product3Image,
+        product4Image,
+        product5Image,
       ]);
     }
   }, [type]);
@@ -116,8 +116,9 @@ export const VendorProductSlide: React.FC<VendorProductSlideProps> = ({
             <div className="w-fit">
               <Image
                 src={image}
-                width={widthForImages}
-                height={widthForImages}
+                loading="eager"
+                sizes={`${Math.max(Math.ceil(widthForImages), 1)}px`}
+                style={{ width: Math.max(widthForImages, 0) }}
                 alt={
                   type === "vendor"
                     ? `vendor ${index + 1}`

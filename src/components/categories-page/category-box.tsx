@@ -23,6 +23,7 @@ const CategoryBox: React.FC<CategoryBoxProps> = ({ image, title, type }) => {
         <Image
           src={image}
           alt={title}
+          sizes="(min-width: 768px) 33vw, 50vw"
           className="object-cover w-full h-full "
           // fill={true}
         />

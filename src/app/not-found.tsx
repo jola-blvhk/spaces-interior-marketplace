@@ -2,19 +2,19 @@
 
 import RootLayout from "@/components/Layout";
 import dynamic from "next/dynamic";
-import Head from "next/head";
 
 import React from "react";
-import Lottie from "lottie-react";
 import LottieFile from "../components/404.json";
 import Button from "@/components/button";
+import { ROUTES } from "@/app/utils/routes";
+
+// lottie-web touches `document` on import, so it must not load on the server.
+const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 const NotFound = () => {
   return (
     <>
-      <Head>
-        <title>404 | Spaces</title>
-      </Head>
+      <title>404 | Spaces</title>
       <RootLayout>
         <div className=" pt-20 md:pt-24 padding-section">
           <Lottie
@@ -31,7 +31,7 @@ const NotFound = () => {
               title="Go Home"
               greenBackground
               className=""
-              onclick={() => {}}
+              href={ROUTES.Home}
             />
           </div>
         </div>

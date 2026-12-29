@@ -1,170 +1,44 @@
-export const allProducts = [
-  {
-    id: "1",
-    name: "Tobacco plant with red flowers",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 5000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "2",
-    name: "Product 2",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 4000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "3",
-    name: "Product 3",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 7000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "4",
-    name: "Product 4",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3400,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "5",
-    name: "Product 5",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3500,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "6",
-    name: "Product 6",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 5500,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "7",
-    name: "Product 7",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 2700,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "8",
-    name: "Product 8",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3400,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "9",
-    name: "Product 9",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 5000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "10",
-    name: "Product 10",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 7000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "11",
-    name: "Tobacco plant with red flowers",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 6000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "12",
-    name: "Product 2",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "13",
-    name: "Product 3",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 4500,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "14",
-    name: "Product 4",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 5900,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "15",
-    name: "Product 5",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 8000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "16",
-    name: "Product 6",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3400,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "17",
-    name: "Product 7",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 3200,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "18",
-    name: "Product 8",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 7000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "19",
-    name: "Product 9",
-    desc: "Lorem ipssum seus ipsummm",
-    price: 5600,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "20",
-    name: "Product 10",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 4000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "21",
-    name: "Tobacco plant",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 6000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "22",
-    name: "Product 2",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 6000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "23",
-    name: "Product 3",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 6000,
-    image: "https://via.placeholder.com/150",
-  },
-  {
-    id: "24",
-    name: "Product 4",
-    desc: "Lorem ipsum seus ipsummm",
-    price: 6000,
-    image: "https://via.placeholder.com/150",
-  },
+import catalogue from "./catalogue.json";
+
+export interface Product {
+  id: string;
+  name: string;
+  desc: string;
+  price: number; // In naira
+  category: string;
+  vendor: string;
+  colors: string[]; // Names from productColors; the photo shows the first one
+  sizes: string[];
+  material: string;
+  dimensions: string;
+  delivery: string;
+  image: string; // Path inside /public
+  cutout: boolean; // Plain background, so show the whole item
+  kind: string; // Used to suggest similar products
+}
+
+export const productColors = [
+  { name: "white", color: "#F7F7F5" },
+  { name: "beige", color: "#D9C7A8" },
+  { name: "grey", color: "#8E8E8E" },
+  { name: "silver", color: "#C4C8CC" },
+  { name: "black", color: "#222222" },
+  { name: "brown", color: "#8B5E3C" },
+  { name: "gold", color: "#C9A24B" },
+  { name: "yellow", color: "#E2B93B" },
+  { name: "coral", color: "#F0705A" },
+  { name: "red", color: "#A92B2B" },
+  { name: "pink", color: "#D98BA0" },
+  { name: "purple", color: "#6B4A86" },
+  { name: "blue", color: "#2F5B8C" },
+  { name: "green", color: "#2F5D50" },
 ];
+
+// MOCK DATA: names, prices and details are made up for the demo. Every page
+// reads products from catalogue.json, so replace that file before launch.
+export const allProducts: Product[] = catalogue;
+
+export const topProducts = allProducts.slice(0, 10);
+
+export const findProduct = (id: string | String) =>
+  allProducts.find((product) => product.id === id);
