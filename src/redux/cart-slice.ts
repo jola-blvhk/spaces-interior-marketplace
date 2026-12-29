@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { StaticImageData } from "next/image";
 
-interface CartItem {
+export interface CartItem {
   id: string | String;
   price: number;
   quantity: number;

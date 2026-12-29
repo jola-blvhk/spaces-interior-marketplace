@@ -15,6 +15,8 @@ import ReviewContainer from "../reviews";
 import { CustomerReview } from "@/app/types/reviewTypes";
 import { Counter } from "../counter";
 import { cartActions } from "@/redux/cart-slice";
+import useToast from "@/hooks/useToast";
+import { ROUTES } from "@/app/utils/routes";
 import { Product, productColors } from "@/app/utils/allProducts";
 
 interface ShopProductProps {
@@ -53,6 +55,7 @@ const ShopProduct: React.FC<ShopProductProps> = ({
   };
 
   const dispatch = useAppDispatch();
+  const { showToast } = useToast();
   const handleSelect = (option: Option) => {
     setSelectedOption(String(option.value));
   };
@@ -87,6 +90,14 @@ const ShopProduct: React.FC<ShopProductProps> = ({
         color: colors[clickedColor]?.name || colors[0]?.name,
       })
     );
+    showToast({
+      type: "success",
+      title: "Added to cart",
+      message: quantity > 1 ? `${quantity} x ${title}` : title,
+      image: product.image,
+      action: { label: "View cart", href: ROUTES.Cart },
+      group: `cart-${id}`,
+    });
   };
   const setReviewsComponentState =
     reviewsComponentActions.setReviewsComponentState;

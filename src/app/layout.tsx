@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Megrim } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "@/redux/redux-provider";
+import Toaster from "@/components/toast";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -28,7 +29,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable} ${megrim.variable}`}>
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider>
+          {children}
+          <Toaster />
+        </ReduxProvider>
       </body>
     </html>
   );
