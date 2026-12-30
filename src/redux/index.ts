@@ -7,6 +7,11 @@ import uiSlice from "./ui-slice";
 import notificationSlice from "./notification-slice";
 import authPageSlice from "./auth-page-slice";
 import reviewsComponentSlice, { IReviewsComponentState } from "./reviews-slice";
+import deliverySlice, { DeliveryState } from "./delivery-slice";
+import currencySlice, { CurrencyState } from "./currency-slice";
+import recentlyViewedSlice, {
+  RecentlyViewedState,
+} from "./recently-viewed-slice";
 import wishlistSlice, { WishlistState } from "./wishlist-slice";
 import cartSlice, { CartState } from "./cart-slice";
 
@@ -36,6 +41,18 @@ const rootReducer = combineReducers({
   wishlist: persistReducer<WishlistState>(
     { key: "wishlist", storage },
     wishlistSlice.reducer
+  ),
+  recentlyViewed: persistReducer<RecentlyViewedState>(
+    { key: "recently-viewed", storage },
+    recentlyViewedSlice.reducer
+  ),
+  delivery: persistReducer<DeliveryState>(
+    { key: "delivery", storage },
+    deliverySlice.reducer
+  ),
+  currency: persistReducer<CurrencyState>(
+    { key: "currency", storage },
+    currencySlice.reducer
   ),
   cart: persistReducer<CartState>(cartPersistConfig, cartSlice.reducer),
 });

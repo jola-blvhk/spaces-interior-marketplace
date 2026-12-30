@@ -10,12 +10,14 @@ import "react-dropdown/style.css";
 import { Counter } from "../counter";
 import { CartItem as CartItemData } from "@/redux/cart-slice";
 import { Product } from "@/app/utils/allProducts";
+import { Currency, formatMoney } from "@/app/utils/currency";
 
 interface CartItemProps {
   item: CartItemData;
   product: Product;
   price: number; // For one, in the chosen size
   total: number;
+  currency: Currency;
   onQuantityChange: (quantity: number) => void;
   onOptionsChange: (changes: { size?: string; color?: string }) => void;
   onRemove: () => void;
@@ -25,6 +27,7 @@ const CartItem: React.FC<CartItemProps> = ({
   product,
   price,
   total,
+  currency,
   onQuantityChange,
   onOptionsChange,
   onRemove,
@@ -60,10 +63,10 @@ const CartItem: React.FC<CartItemProps> = ({
           </Link>
         </h3>
         <h3 className=" line-clamp-1  font-semibold">
-          ₦ {total.toLocaleString()}
+          {formatMoney(total, currency)}
           {quantity > 1 && (
             <span className="ml-2 text-xs font-normal lg:text-sm">
-              ₦ {price.toLocaleString()} each
+              {formatMoney(price, currency)} each
             </span>
           )}
         </h3>

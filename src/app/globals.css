@@ -57,3 +57,11 @@ body {
     animation: none;
   }
 }
+
+/* Set while a bar is fixed to the bottom of the screen, below 1024px wide. */
+@media (max-width: 1023px) {
+  .has-bottom-bar {
+    --bottom-bar: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: var(--bottom-bar);
+  }
+}
