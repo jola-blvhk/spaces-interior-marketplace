@@ -39,7 +39,7 @@
 /* Media Query for smaller screens */
 @media (max-width: 640px) {
   .custom-control {
-    width: 170%; /* Full width */
+    width: 260px;
     border-radius: 7.89px; /* Adjusted rounded corners */
     padding: 7.89px 13.67px 10px 13.67px; /* Adjusted inner padding */
     font-size: 12px; /* Smaller font size */
@@ -54,7 +54,7 @@
   }
 
   .custom-menu {
-    width: 170%; /* Full width */
+    width: 260px;
     font-size: 12px; /* Smaller font size */
   }
 

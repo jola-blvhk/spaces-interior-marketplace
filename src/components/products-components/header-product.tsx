@@ -1,7 +1,8 @@
 import { StaticImageData } from "next/image";
 import React from "react";
 import BackButton from "../back-button";
-import ColorPriceFilter from "../filter/color-price-filter";
+import ProductFilter from "../filter/product-filter";
+import FilterInput from "../filter/filter-input";
 import { IoSearch } from "react-icons/io5";
 import StarRating from "../StarRating";
 import Banner from "./banner";
@@ -19,6 +20,8 @@ interface HeaderProductProps {
   product?: boolean;
   vendorLogoSrc?: StaticImageData;
   filters: ProductFilters;
+  categories: string[];
+  sizes: string[];
   onFiltersChange: (changes: Partial<ProductFilters>) => void;
 }
 const HeaderProduct: React.FC<HeaderProductProps> = ({
@@ -29,6 +32,8 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
   vendorLogoSrc,
   product,
   filters,
+  categories,
+  sizes,
   onFiltersChange,
 }) => {
   const { reviews: vendorReviews } = useReviews(
@@ -38,10 +43,9 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
     placeholder,
     "aria-label": placeholder,
     value: filters.query,
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      onFiltersChange({ query: e.target.value }),
+    onValueChange: (query: string) => onFiltersChange({ query }),
   };
-  const filterProps = { filters, onFiltersChange };
+  const filterProps = { filters, categories, sizes, onFiltersChange };
   return (
     <div>
       <div className="md:flex justify-between">
@@ -52,13 +56,13 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
             </div>
             {product && (
               <div className="md:hidden">
-                <ColorPriceFilter {...filterProps} alignLeft />
+                <ProductFilter {...filterProps} alignLeft />
               </div>
             )}
             {product && (
               <div className="flex md:hidden rounded-[10px]  w-full  items-center gap-4 py-3 px-4    md:w-fit cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9] h-fit md:my-auto  box-border rotate-[0.02deg]">
                 <IoSearch className="text-[#737373B2] text-2xl" />
-                <input
+                <FilterInput
                   className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-sm placeholder:md:text-sm  text-sm tracking-wider"
                   {...searchProps}
                 />
@@ -90,10 +94,10 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
           )}
           {product && (
             <div className="hidden md:flex items-center gap-4">
-              <ColorPriceFilter {...filterProps} />
+              <ProductFilter {...filterProps} />
               <div className=" hidden rounded-[10px] md:rounded-[15px] w-full md:flex md:ml-auto items-center gap-2 py-3 px-4 md:px-6   md:w-fit cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9] md:h-fit md:my-auto  box-border rotate-[0.02deg]">
                 <IoSearch className="text-[#737373B2] text-3xl" />
-                <input
+                <FilterInput
                   type="text"
                   className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-xs placeholder:md:text-sm  text-sm tracking-wider"
                   {...searchProps}
@@ -112,12 +116,12 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
             <div className="grid gap-x-3 items-center  ">
               <div className="h-fit my-auto flex gap-3 items-center ">
                 <div className=" md:hidden ">
-                  <ColorPriceFilter {...filterProps} alignLeft />
+                  <ProductFilter {...filterProps} alignLeft />
                 </div>
 
                 <div className="flex md:hidden rounded-[10px]  w-full  items-center gap-4 py-3 px-4    md:w-fit cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9] h-fit md:my-auto  box-border rotate-[0.02deg]">
                   <IoSearch className="text-[#737373B2] text-2xl" />
-                  <input
+                  <FilterInput
                     className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-sm placeholder:md:text-sm  text-sm tracking-wider"
                     {...searchProps}
                   />
@@ -127,16 +131,16 @@ const HeaderProduct: React.FC<HeaderProductProps> = ({
                 <TypeFilter
                   types={productTypes}
                   selectedType={filters.type}
-                  onTypeChange={(type) => onFiltersChange({ type })}
+                  onTypeChange={(type) => onFiltersChange({ type, category: "", size: "" })}
                 />
               </div>
             </div>
             <div className=" md:flex md:items-center gap-4">
               <div className="hidden md:flex items-center gap-4">
-                <ColorPriceFilter {...filterProps} />
+                <ProductFilter {...filterProps} />
                 <div className=" hidden rounded-[10px] md:rounded-[15px] w-full md:flex md:ml-auto items-center gap-2 py-3 px-4 md:px-6   md:w-fit cursor-pointer bg-primary-white-100 border border-solid border-[##D9D9D9] md:h-fit md:my-auto  box-border rotate-[0.02deg]">
                   <IoSearch className="text-[#737373B2] text-3xl" />
-                  <input
+                  <FilterInput
                     type="text"
                     className="focus:outline-none w-full text-primary-black-90 placeholder:text-[#726D6DB2] placeholder:text-xs placeholder:md:text-sm  text-sm tracking-wider"
                     {...searchProps}

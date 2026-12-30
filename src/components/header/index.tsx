@@ -19,6 +19,7 @@ import { DESIGN_STUDIO_URL, ROUTES } from "@/app/utils/routes";
 import "animate.css";
 import "animate.css/animate.min.css";
 import SearchForm from "../search-form";
+import CurrencySwitcher from "../currency/switcher";
 import CountBadge from "./count-badge";
 import useCart from "@/hooks/useCart";
 
@@ -113,7 +114,7 @@ const Header = () => {
                   className="relative"
                 >
                   <Image
-                    className=" cursor-pointer w-7 h-7"
+                    className=" cursor-pointer shrink-0 w-7 h-7"
                     src={CartGreen}
                     alt=""
                   />
@@ -125,18 +126,19 @@ const Header = () => {
             {/*desktop profile, cart and auth */}
             <div className="hidden md:grid justify-end">
               {authState && (
-                <div className="flex  items-center ml-0 gap-7 w-fit">
+                <div className="flex  items-center ml-0 gap-4 lg:gap-7 w-fit">
                   <Link href={ROUTES.Search} className="xl:hidden">
                     <Image className="w-7 h-7" src={Search} alt="search" />
                   </Link>
-                  <div className="flex items-center gap-7">
+                  <div className="flex items-center gap-4 lg:gap-7">
                     <SearchForm
                       placeholder="Search"
-                      className="hidden xl:flex max-w-[350px]"
+                      className="hidden xl:flex max-w-[260px]"
                     />
+                    <CurrencySwitcher />
                     <Link href={ROUTES.Profile}>
                       <Image
-                        className=" cursor-pointer w-7 h-7"
+                        className=" cursor-pointer shrink-0 w-7 h-7"
                         src={isProfilePage ? ProfileFillGreen : ProfileFill}
                         alt="profile"
                       />
@@ -151,7 +153,7 @@ const Header = () => {
                   className="relative"
                 >
                     <Image
-                      className=" cursor-pointer w-7 h-7"
+                      className=" cursor-pointer shrink-0 w-7 h-7"
                       src={isCartPage ? CartTwoGreen : Cart2}
                       alt=""
                     />
@@ -217,6 +219,9 @@ const Header = () => {
                   Categories
                 </li>
               </Link>
+              <li className="flex justify-center py-3">
+                <CurrencySwitcher />
+              </li>
               <Link
                 href={ROUTES.AuthLayout}
                 onClick={() => {

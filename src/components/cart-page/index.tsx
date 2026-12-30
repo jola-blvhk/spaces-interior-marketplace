@@ -20,7 +20,7 @@ import EmptyCart from "/public/assets/random/empty-cart.webp";
 const Cart = () => {
   const dispatch = useAppDispatch();
   const { showToast, showComingSoon } = useToast();
-  const { lines, count, subtotal, delivery, total } = useCart();
+  const { currency, lines, count, subtotal, delivery, total } = useCart();
 
   const removeItem = (item: CartItemData, product: Product) => {
     dispatch(cartActions.removeFromCart(item));
@@ -56,6 +56,7 @@ const Cart = () => {
                   product={product}
                   price={price}
                   total={total}
+                  currency={currency}
                   onOptionsChange={(changes) =>
                     dispatch(cartActions.changeItemOptions({ item, changes }))
                   }
@@ -70,7 +71,12 @@ const Cart = () => {
               <h2 className="text-secondary-green-100  font-medium text-xl   lg:text-3xl">
                 Summary
               </h2>
-              <Summary subtotal={subtotal} delivery={delivery} total={total} />
+              <Summary
+                currency={currency}
+                subtotal={subtotal}
+                delivery={delivery}
+                total={total}
+              />
 
               <div className="pt-4">
                 <Button

@@ -129,7 +129,7 @@ const Toaster = () => {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-none fixed inset-x-4 bottom-4 z-[10000001] flex flex-col gap-3 sm:left-auto sm:right-8 sm:w-[380px] ${
+      className={`pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--bottom-bar,0px))] z-[10000001] flex flex-col gap-3 sm:left-auto sm:right-8 sm:w-[380px] ${
         isPanelOpen ? "sm:bottom-8" : "sm:bottom-auto sm:top-28"
       }`}
     >

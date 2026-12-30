@@ -2,22 +2,39 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { IoStar } from "react-icons/io5";
-import { Product } from "@/app/utils/allProducts";
+import { priceFor, Product } from "@/app/utils/allProducts";
 import { averageRating } from "@/app/utils/reviews";
 import useReviews from "@/hooks/useReviews";
+import Price from "../currency/price";
+import QuickAdd from "../quick-add";
 import WishlistButton from "../wishlist/wishlist-button";
+
+// A light edge keeps the icons visible on dark photos.
+const iconClass =
+  "absolute right-1 text-xl drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] md:right-2 md:text-2xl";
 
 interface ProductBoxProps {
   product: Product;
   eager?: boolean; // For cards visible as soon as the page opens
+  size?: string; // Show and open this size and colour, when filtering by them
+  color?: string;
 }
-const ProductBox: React.FC<ProductBoxProps> = ({ product, eager }) => {
-  const { id, name, desc, price, sizePrices, image, cutout } = product;
+const ProductBox: React.FC<ProductBoxProps> = ({
+  product,
+  eager,
+  size,
+  color,
+}) => {
+  const { id, name, desc, image, cutout } = product;
+  const options = new URLSearchParams({
+    ...(size && { size }),
+    ...(color && { colour: color }),
+  }).toString();
   const { reviews } = useReviews([product]);
 
   return (
     <div className="relative">
-      <Link href={`/shop/${id}`}>
+      <Link href={`/shop/${id}${options && `?${options}`}`}>
         <div className="relative w-full text-primary-black-90 font-medium cursor-pointer">
           <div className="relative bg-[#F4F4F2] w-full  h-[200px] md:h-[300px] max-h-[300px] rounded-lg md:rounded-[15px]">
             <Image
@@ -52,17 +69,21 @@ const ProductBox: React.FC<ProductBoxProps> = ({ product, eager }) => {
               )}
             </div>
             <h3 className="text-base md:text-xl  lg:text-xl xl:text-2xl">
-              {sizePrices && (
-                <span className="text-xs font-normal md:text-sm">From </span>
-              )}
-              ₦{price.toLocaleString()}
+              <Price naira={priceFor(product, size ?? "")} />
             </h3>
           </div>
         </div>
       </Link>
       <WishlistButton
         product={product}
-        className="absolute right-1 top-1 text-xl drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] md:right-2 md:top-2 md:text-2xl"
+        className={`${iconClass} top-1 md:top-2`}
+      />
+      {/* The bottom corner of the photo, which is 200px or 300px tall. */}
+      <QuickAdd
+        product={product}
+        size={size}
+        color={color}
+        className={`${iconClass} top-[160px] md:top-[252px]`}
       />
     </div>
   );

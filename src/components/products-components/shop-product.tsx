@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import TitleHeading from "./title-heading";
 import Dropdown, { Option } from "react-dropdown";
 import "react-dropdown/style.css";
@@ -7,18 +8,21 @@ import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import "./styles.css";
 import StarRating from "../StarRating";
 import Button from "../button";
-import SimilarProducts from "./similar-products";
+import ColorChoice from "./color-choice";
+import ProductRow from "./product-row";
+import RecentlyViewed from "./recently-viewed";
+import StickyCartBar from "./sticky-cart-bar";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { reviewsComponentActions } from "@/redux/reviews-slice";
 import ReviewContainer from "../reviews";
+import Price from "../currency/price";
 import WishlistButton from "../wishlist/wishlist-button";
 import { averageRating, reviewCount } from "@/app/utils/reviews";
 import { Counter } from "../counter";
-import { cartActions } from "@/redux/cart-slice";
 import useReviews from "@/hooks/useReviews";
-import useToast from "@/hooks/useToast";
-import { ROUTES } from "@/app/utils/routes";
-import { priceFor, Product, productColors } from "@/app/utils/allProducts";
+import { deliveryZones, zoneFor } from "@/app/utils/delivery";
+import useAddToCart from "@/hooks/useAddToCart";
+import { priceFor, Product } from "@/app/utils/allProducts";
 
 interface ShopProductProps {
   product: Product;
@@ -30,67 +34,36 @@ const ShopProduct: React.FC<ShopProductProps> = ({
   isTopProduct,
   similarProducts,
 }) => {
-  const { id, name: title, sizes } = product;
-  const colors = productColors.filter(({ name }) =>
-    product.colors.includes(name)
+  const { id, name: title, sizes, colors } = product;
+  // A filtered list opens the product in the size and colour picked there.
+  const searchParams = useSearchParams();
+  const linkedColor = searchParams.get("colour") ?? "";
+  const linkedSize = searchParams.get("size") ?? "";
+  // Otherwise start on the colour in the photo, which is the first one.
+  const [colorName, setColorName] = useState(
+    colors.includes(linkedColor) ? linkedColor : colors[0]
   );
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
-  // Start on the colour in the photo.
-  const [clickedColor, setClickedColor] = useState<number>(
-    Math.max(
-      colors.findIndex(({ name }) => name === product.colors[0]),
-      0
-    )
+  const [selectedOption, setSelectedOption] = useState(
+    sizes.includes(linkedSize) ? linkedSize : sizes[0]
   );
-  const [selectedOption, setSelectedOption] = useState(sizes[0]);
   const currentPrice = priceFor(product, selectedOption);
   const [quantity, setQuantity] = useState(1);
 
   const dispatch = useAppDispatch();
-  const { showToast } = useToast();
+  const country = useAppSelector((state) => state.delivery.country);
+  const { extraTime } = deliveryZones[zoneFor(country)];
   const handleSelect = (option: Option) => {
     setSelectedOption(String(option.value));
   };
 
-  const handleResize = () => {
-    setIsSmallScreen(window.innerWidth < 640); // Adjust the width value as needed
-  };
-
-  useEffect(() => {
-    window.addEventListener("resize", handleResize);
-    handleResize(); // Set initial value
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const handleColorClick = (index: number) => {
-    setClickedColor(index);
-  };
+  const mainButton = useRef<HTMLDivElement>(null);
 
   const reviewsComponentState = useAppSelector(
     (state) => state.reviewsComponent.reviewsComponentState
   );
 
-  const addToCart = () => {
-    dispatch(
-      cartActions.addToCart({
-        id: id,
-        quantity,
-        size: selectedOption,
-        color: colors[clickedColor]?.name || colors[0]?.name,
-      })
-    );
-    showToast({
-      type: "success",
-      title: "Added to cart",
-      message: [
-        quantity > 1 ? `${quantity} x ${title}` : title,
-        ...(sizes.length > 1 ? [selectedOption] : []),
-      ].join(", "),
-      image: product.image,
-      action: { label: "View cart", href: ROUTES.Cart },
-      group: `cart-${id}`,
-    });
-  };
+  const { addToCart: add } = useAddToCart(product);
+  const addToCart = () => add(selectedOption, colorName, quantity);
   const { reviews, myReviews } = useReviews([product]);
   const setReviewsOpen = useCallback(
     (isOpen: boolean) => {
@@ -147,7 +120,7 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   </h1>
                   <div className="flex xl:hidden gap-x-2 md:gap-x-5 text-lg  xl:text-3xl items-center">
                     <h2 className="font-semibold ">
-                      ₦ {currentPrice.toLocaleString()}
+                      <Price naira={currentPrice} />
                     </h2>
                   </div>
                   <div className="hidden xl:block">
@@ -164,7 +137,12 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   {[
                     ["Material", product.material],
                     ["Dimensions", product.dimensions],
-                    ["Delivery", product.delivery],
+                    [
+                      "Delivery",
+                      extraTime
+                        ? `${product.delivery}, plus ${extraTime} to reach ${country}`
+                        : product.delivery,
+                    ],
                     ["Sold by", product.vendor],
                   ].map(([label, value]) => (
                     <React.Fragment key={label}>
@@ -174,46 +152,11 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   ))}
                 </dl>
                 <div className="grid xl:flex justify-between gap-y-5 xl:gap-y-0 ">
-                  <div>
-                    <h2 className="font-semibold text-[13px] md:text-sm  mb-3 md:mb-4 leading-6 lg:text-base">
-                      Colour:{" "}
-                      <span className="font-normal capitalize">
-                        {colors[clickedColor].name}
-                      </span>
-                    </h2>
-                    <div className="flex gap-2 md:gap-4">
-                      {colors?.map((color, index) => (
-                        <div
-                          key={index}
-                          onClick={() => {
-                            handleColorClick(index);
-                          }}
-                          className={`rounded-full  w-7 h-7 md:w-10 md:h-10 bg-white  p-[2px] md:p-[3px]   z-0`}
-                          style={{
-                            border: ` 3px solid ${
-                              clickedColor === index ? "#454545" : "white"
-                            }`,
-                            ...(isSmallScreen && {
-                              // Add your small screen styles here
-                              border: `2px solid ${
-                                clickedColor === index ? "#454545" : "white"
-                              }`,
-                            }),
-                          }}
-                        >
-                          <div
-                            className="w-full h-full  m-auto border-3 border-white rounded-full cursor-pointer "
-                            style={{
-                              backgroundColor: color.color,
-                              border: "1px solid #D9D9D9",
-                            }}
-                          >
-                            {" "}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <ColorChoice
+                    product={product}
+                    selected={colorName}
+                    onSelect={setColorName}
+                  />
                   <div>
                     <h2 className="font-semibold  mb-1 md:mb-3  text-[13px] md:text-sm  leading-6 lg:text-base">
                       Size
@@ -238,7 +181,7 @@ const ShopProduct: React.FC<ShopProductProps> = ({
 
                 <div className="hidden xl:flex gap-x-3 md:gap-x-5 text-lg md:text-3xl items-center">
                   <h2 className="font-semibold ">
-                    ₦ {currentPrice.toLocaleString()}
+                    <Price naira={currentPrice} />
                   </h2>
                 </div>
 
@@ -259,7 +202,10 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 w-[300px] md:w-[370px] md:max-w-[400px] items-center gap-2  md:gap-5   pt-3 lg:pt-0">
+                <div
+                  ref={mainButton}
+                  className="grid grid-cols-2 w-[300px] md:w-[370px] md:max-w-[400px] items-center gap-2  md:gap-5   pt-3 lg:pt-0"
+                >
                   <Button
                     title="Add to cart"
                     backgroundImage
@@ -277,11 +223,21 @@ const ShopProduct: React.FC<ShopProductProps> = ({
                 </div>
               </div>
             </div>
-            <div className="pt-8 md:pt-10">
-              <SimilarProducts similarProducts={similarProducts} />
+            <div className="grid gap-12 py-8 md:gap-16 md:py-10">
+              <ProductRow title="More like this" products={similarProducts} />
+              <RecentlyViewed currentId={id} />
             </div>
           </div>
         </div>
+        <StickyCartBar
+          naira={currentPrice}
+          detail={[
+            colorName,
+            ...(sizes.length > 1 ? [selectedOption] : []),
+          ].join(", ")}
+          onAddToCart={addToCart}
+          mainButton={mainButton}
+        />
         {reviewsComponentState ? (
           <ReviewContainer
             product={product}

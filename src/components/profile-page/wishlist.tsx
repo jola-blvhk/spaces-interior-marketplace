@@ -2,15 +2,15 @@
 
 import React from "react";
 import { GoHeart } from "react-icons/go";
-import { useAppDispatch } from "@/redux";
-import { cartActions } from "@/redux/cart-slice";
-import { Product } from "@/app/utils/allProducts";
 import { ROUTES } from "@/app/utils/routes";
-import useToast from "@/hooks/useToast";
+import usePagination from "@/hooks/usePagination";
 import useWishlist from "@/hooks/useWishlist";
 import Button from "../button";
+import Pagination from "../pagination";
 import ProductBox from "../products-components/product-box";
 import SettingsHeader from "./settings-header";
+
+const PAGE_SIZE = 12;
 
 interface WishlistProps {
   handleBack?: () => void;
@@ -18,29 +18,7 @@ interface WishlistProps {
 
 const Wishlist: React.FC<WishlistProps> = ({ handleBack }) => {
   const products = useWishlist();
-  const dispatch = useAppDispatch();
-  const { showToast } = useToast();
-
-  // Uses the first size and colour. Both can be changed in the cart.
-  const addToCart = (product: Product) => {
-    const { id, name, image, sizes, colors } = product;
-    dispatch(
-      cartActions.addToCart({
-        id,
-        quantity: 1,
-        size: sizes[0],
-        color: colors[0],
-      })
-    );
-    showToast({
-      type: "success",
-      title: "Added to cart",
-      message: sizes.length > 1 ? `${name}, ${sizes[0]}` : name,
-      image,
-      action: { label: "View cart", href: ROUTES.Cart },
-      group: `cart-${id}`,
-    });
-  };
+  const { page, pageCount, pageItems } = usePagination(products, PAGE_SIZE);
 
   return (
     <div>
@@ -57,16 +35,8 @@ const Wishlist: React.FC<WishlistProps> = ({ handleBack }) => {
       />
       {products.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:border-t md:border-secondary-green-100/20 md:grid-cols-1 md:gap-x-7 md:gap-y-12 md:pt-8 lg:grid-cols-2 xl:grid-cols-3">
-          {products.map((product, index) => (
-            <div key={product.id} className="flex flex-col justify-between">
-              <ProductBox product={product} eager={index < 4} />
-              <Button
-                title="Add to cart"
-                greenBackground
-                className="mt-4"
-                onclick={() => addToCart(product)}
-              />
-            </div>
+          {pageItems.map((product, index) => (
+            <ProductBox key={product.id} product={product} eager={index < 4} />
           ))}
         </div>
       ) : (
@@ -89,6 +59,7 @@ const Wishlist: React.FC<WishlistProps> = ({ handleBack }) => {
           </div>
         </div>
       )}
+      <Pagination page={page} pageCount={pageCount} />
     </div>
   );
 };
